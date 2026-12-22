@@ -227,10 +227,13 @@ function displayRoomCode(code) {
 }
 
 function updateRoomCodeDisplay() {
-  roomCodeDisplay.textContent = Array.from({ length: 3 }, (_, index) => {
+  const glyphs = Array.from({ length: 3 }, (_, index) => {
     const digit = roomInput.value[index];
     return digit ? CARD_VALUES[Number(digit) - 1] : "·";
-  }).join("");
+  });
+  [...roomCodeDisplay.children].forEach((slot, index) => {
+    slot.textContent = glyphs[index];
+  });
 }
 
 function showRoom(code, host) {
@@ -389,7 +392,11 @@ copyButton.addEventListener("click", async () => {
   window.setTimeout(() => copyButton.classList.remove("copied"), 900);
 });
 
-leaveButton.addEventListener("click", () => window.location.reload());
+leaveButton.addEventListener("click", () => {
+  peer?.destroy();
+  window.close();
+  window.setTimeout(() => window.location.replace("about:blank"), 80);
+});
 
 window.addEventListener("beforeunload", () => peer?.destroy());
 

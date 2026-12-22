@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="7game 双人联机小游戏框架">
   <title>7game · 双人房间</title>
-  <link rel="stylesheet" href="styles.css?v=20261222-5">
+  <link rel="stylesheet" href="styles.css?v=20261222-6">
 </head>
 <body class="game-active">
   <main class="shell">
@@ -22,7 +22,7 @@
           <button class="alien-menu-option alien-word exact-text" type="submit" aria-label="加入房间">󷆀󷚠</button>
           <label class="alien-code-entry" for="room-code">
             <input id="room-code" inputmode="numeric" maxlength="3" pattern="[1-7]{3}" autocomplete="off" required>
-            <span id="room-code-display" class="alien-word exact-text" aria-hidden="true">···</span>
+            <span id="room-code-display" class="alien-code-display alien-word exact-text" aria-hidden="true"><i>·</i><i>·</i><i>·</i></span>
           </label>
         </form>
       </div>
@@ -42,7 +42,7 @@
         <div class="game-identity">
           <span id="game-mark" class="alien-word exact-text game-title-glyph" aria-label="7game">󷀱󷉦󷗅</span>
         </div>
-        <button id="leave-room" class="exit-control alien-word exact-text exit-glyph" aria-label="退出房间">󷑎</button>
+        <button id="leave-room" class="exit-control alien-word exact-text exit-glyph" aria-label="彻底退出游戏">󷑢</button>
       </header>
 
       <section class="player-zone opponent-zone" aria-label="对手区域">
@@ -97,6 +97,6 @@
 
   <footer>无需注册 · 点对点连接 · 刷新页面即可退出</footer>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="app.js?v=20261222-5"></script>
+  <script src="app.js?v=20261222-6"></script>
 </body>
 </html>
