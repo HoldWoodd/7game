@@ -17,6 +17,8 @@ const statusDot = document.querySelector("#status-dot");
 const playerOne = document.querySelector("#player-one");
 const playerTwo = document.querySelector("#player-two");
 const playerTwoState = document.querySelector("#player-two-state");
+const selfTurnMark = document.querySelector("#self-turn-mark");
+const opponentTurnMark = document.querySelector("#opponent-turn-mark");
 const tradeCard = document.querySelector("#trade-card");
 const drawDeck = document.querySelector("#draw-deck");
 const scoreElement = document.querySelector("#score");
@@ -206,6 +208,8 @@ function renderGame() {
   renderHand(opponentHand, otherCards, true, false);
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
+  selfTurnMark.classList.toggle("hidden", !isOwnTurn);
+  opponentTurnMark.classList.toggle("hidden", isOwnTurn);
   room.classList.toggle("waiting-turn", !isOwnTurn);
 
   centerSuit.textContent = displayedCenter?.symbol ?? "";
@@ -246,11 +250,34 @@ function showRoom(code, host) {
   playerOne.textContent = host ? "你（房主）" : "房主";
   playerTwo.textContent = host ? "等待玩家" : "你（玩家 2）";
   lobby.classList.add("room-live");
+  leaveButton.textContent = "󷑎";
+  leaveButton.setAttribute("aria-label", "退出房间");
   roomMeta.classList.remove("hidden");
   document.body.classList.add("game-active");
   tradeCard.disabled = false;
   drawDeck.disabled = false;
   setStatus(host ? "等待另一位玩家加入…" : "正在加入房间…", false);
+}
+
+function returnToLobby() {
+  cancelPendingJoin();
+  gameState = null;
+  roomCode = "";
+  isHost = false;
+  lobby.classList.remove("room-live");
+  roomMeta.classList.add("hidden");
+  leaveButton.textContent = "󷑢";
+  leaveButton.setAttribute("aria-label", "彻底退出游戏");
+  playerTwo.textContent = "等待玩家";
+  playerTwoState.classList.remove("online");
+  selfTurnMark.classList.add("hidden");
+  opponentTurnMark.classList.add("hidden");
+  turnInstruction.textContent = "";
+  opponentInstruction.textContent = "";
+  renderHand(selfHand, [], false, false);
+  renderHand(opponentHand, [], true, false);
+  tradeCard.disabled = true;
+  drawDeck.disabled = true;
 }
 
 function setStatus(text, connected) {
@@ -441,6 +468,10 @@ copyButton.addEventListener("click", async () => {
 });
 
 leaveButton.addEventListener("click", () => {
+  if (lobby.classList.contains("room-live")) {
+    returnToLobby();
+    return;
+  }
   peer?.destroy();
   window.close();
   window.setTimeout(() => window.location.replace("about:blank"), 80);

@@ -181,7 +181,7 @@ body.game-active {
   display: block;
   flex: 0 0 210px;
   width: 210px;
-  height: 92px;
+  height: 70px;
   margin: 0;
   border: 2px solid #f0d79e;
   cursor: text;
@@ -306,11 +306,18 @@ body.game-active {
   left: 8px;
   top: 14px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12px;
 }
 .self-stamp { top: 14px; bottom: auto; }
+.player-mark { display: flex; flex-direction: column; align-items: flex-start; }
 .player-glyph { display: block; font-size: 66px; }
+.active-player-mark {
+  display: block;
+  margin-top: 4px;
+  font-size: 34px;
+  line-height: 1;
+}
 .signal-bars { height: 22px; display: flex; align-items: end; gap: 3px; opacity: .28; }
 .signal-bars i { width: 3px; background: var(--ink); }
 .signal-bars i:nth-child(1) { height: 7px; }
