@@ -233,46 +233,12 @@ body.game-active {
 .opponent-hand { top: 0; border-top: 0; }
 .self-hand { bottom: 22px; }
 
-.opponent-deck {
-  position: absolute;
-  right: 22px;
-  top: 18px;
-  width: 76px;
-  height: 104px;
-  opacity: .38;
-  transition: opacity .25s;
-}
-.opponent-deck.connected { opacity: .76; }
-.opponent-deck span {
-  position: absolute;
-  inset: 0;
-  border: 1px solid var(--ink);
-  background: #050605;
-}
-.opponent-deck span:nth-child(1) { transform: translate(-8px, 6px); }
-.opponent-deck span:nth-child(2) { transform: translate(-4px, 3px); }
-.opponent-deck span:nth-child(3)::before {
-  content: "";
-  position: absolute;
-  inset: 12px;
-  border: 1px solid var(--ink-soft);
-  background: radial-gradient(circle, transparent 28%, var(--ink-soft) 30%, var(--ink-soft) 33%, transparent 35%);
-}
-
 .table-zone {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: clamp(42px, 9vw, 138px);
-}
-.versus-glyph {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  font-size: clamp(62px, 5vw, 88px);
-  color: var(--ink-soft);
-  transform: translate(-50%, -50%);
 }
 .table-card, .draw-pile {
   position: relative;
@@ -334,7 +300,6 @@ body.game-active {
   .player-stamp { left: 12px; top: 12px; }
   .self-stamp { top: auto; bottom: 12px; }
   .player-glyph { font-size: 76px; }
-  .opponent-deck { right: 13px; top: 12px; width: 54px; height: 74px; }
   .hand-space { left: 20%; right: 20%; }
   .self-hand { bottom: 16px; }
   .table-zone { gap: 48px; }

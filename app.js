@@ -14,7 +14,6 @@ const statusDot = document.querySelector("#status-dot");
 const playerOne = document.querySelector("#player-one");
 const playerTwo = document.querySelector("#player-two");
 const playerTwoState = document.querySelector("#player-two-state");
-const playerTwoCard = document.querySelector("#player-two-card");
 const tradeCard = document.querySelector("#trade-card");
 const drawDeck = document.querySelector("#draw-deck");
 const scoreElement = document.querySelector("#score");
@@ -65,7 +64,6 @@ function wireConnection(conn) {
     setStatus("两位玩家已连接，可以开始游戏！", true);
     playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
     playerTwoState.classList.add("online");
-    playerTwoCard.classList.add("connected");
     send({ type: "sync", score });
   });
 
@@ -80,7 +78,6 @@ function wireConnection(conn) {
     setStatus("另一位玩家已离开", false);
     playerTwo.textContent = "等待玩家";
     playerTwoState.classList.remove("online");
-    playerTwoCard.classList.remove("connected");
   });
 
   conn.on("error", () => setStatus("玩家连接出现问题，请刷新后重试", false));
