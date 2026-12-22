@@ -162,9 +162,9 @@ body.game-active {
 }
 .lobby-menu { width: min(340px, 82%); display: grid; gap: 42px; }
 .alien-menu-option {
-  width: 100%;
+  width: max-content;
   height: 92px;
-  padding: 0 4px 10px;
+  padding: 0 0 10px;
   border: 0;
   border-bottom: 2px solid #f0d79e;
   border-radius: 0;
@@ -175,7 +175,8 @@ body.game-active {
   text-align: left;
 }
 .join-option { display: flex; align-items: flex-end; gap: 18px; }
-.join-option .alien-menu-option { flex: 0 0 150px; }
+.join-option .alien-menu-option { flex: 0 0 auto; }
+.join-label { display: inline-block; }
 .alien-code-entry {
   position: relative;
   display: block;
@@ -369,6 +370,13 @@ body.game-active {
 .mini-symbol, .mini-value { font-size: clamp(30px, 2.45vw, 50px); }
 .mini-symbol { align-self: center; }
 .card-back, .card-back::before, .card-back::after { display: none; }
+.opponent-played {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  color: var(--ink);
+  font-size: clamp(30px, 2.45vw, 50px);
+}
 
 .table-zone {
   position: relative;

@@ -66,12 +66,15 @@ function initializeGame() {
     playerOne: deck.splice(0, 9),
     playerTwo: deck.splice(0, 9),
     center: deck.shift(),
+    centerOwner: null,
     deck,
     currentPlayer: Math.random() < 0.5 ? "playerOne" : "playerTwo",
     phase: "choose-source",
     selected: null,
     selectedSource: null,
+    turnContext: null,
     lastAction: null,
+    revealsByPlayer: { playerOne: [], playerTwo: [] },
   };
   renderGame();
 }
@@ -93,12 +96,24 @@ function createMiniCard(card, hidden) {
   return cardElement;
 }
 
-function renderHand(container, cards, hidden, interactive) {
+function renderHand(container, cards, hidden, interactive, reveals = []) {
   container.replaceChildren();
   for (let index = 0; index < 10; index += 1) {
     const slot = document.createElement("div");
     slot.className = "hand-slot";
     if (cards[index] && !hidden) slot.append(createMiniCard(cards[index], false));
+    if (hidden) {
+      reveals.filter((reveal) => reveal.index === index).forEach((reveal) => {
+        if (reveal.type === "card") {
+          slot.append(createMiniCard(reveal.card, false));
+        } else if (reveal.type === "played") {
+          const marker = document.createElement("div");
+          marker.className = "mini-card opponent-played alien-word exact-text";
+          marker.innerHTML = "<span>󷏆</span><span></span>";
+          slot.append(marker);
+        }
+      });
+    }
     if (interactive) {
       slot.classList.add("interactive-slot");
       slot.addEventListener("click", () => handleHandSlotClick(index));
@@ -137,6 +152,7 @@ function handleHandSlotClick(index) {
 
   if (gameState.phase === "place" && gameState.selected && index <= hand.length) {
     hand.splice(index, 0, gameState.selected);
+    gameState.turnContext.placedIndex = index;
     gameState.selected = null;
     gameState.selectedSource = null;
     gameState.phase = "discard";
@@ -146,8 +162,27 @@ function handleHandSlotClick(index) {
 
   if (gameState.phase === "discard" && hand[index]) {
     const playedCard = hand.splice(index, 1)[0];
+    const actor = getOwnPlayerKey();
+    const context = gameState.turnContext;
+    const tookGivenCard = context?.source === "center"
+      && context.sourceOwner
+      && context.sourceOwner !== actor;
+    const returnedSameCard = tookGivenCard && context.cardId === playedCard.id;
+    const reveals = [];
+    if (!returnedSameCard) {
+      reveals.push({ index, type: "played" });
+      if (tookGivenCard) {
+        const revealedIndex = index < context.placedIndex
+          ? context.placedIndex - 1
+          : context.placedIndex;
+        reveals.push({ index: revealedIndex, type: "card", card: context.card });
+      }
+    }
     gameState.center = playedCard;
-    gameState.lastAction = { player: getOwnPlayerKey(), card: playedCard };
+    gameState.centerOwner = actor;
+    gameState.revealsByPlayer[actor] = reveals;
+    gameState.lastAction = { player: actor, card: playedCard, promptVisible: true };
+    gameState.turnContext = null;
     gameState.phase = "choose-source";
     gameState.currentPlayer = getOtherPlayerKey();
     publishGameState();
@@ -192,7 +227,19 @@ function renderPhaseInstruction(container, active, playerKey) {
 
 function renderTurnInstructions(isOwnTurn) {
   renderPhaseInstruction(turnInstruction, isOwnTurn, getOwnPlayerKey());
-  renderPhaseInstruction(opponentInstruction, !isOwnTurn, getOtherPlayerKey());
+  opponentInstruction.replaceChildren();
+  if (
+    isOwnTurn
+    && gameState.lastAction?.player === getOtherPlayerKey()
+    && gameState.lastAction.promptVisible
+  ) {
+    appendInstructionGlyphs(opponentInstruction, "󷌻󷏇󷌱󷏆󷣳󷗅󷣢󷏆");
+    appendInstructionGlyphs(
+      opponentInstruction,
+      gameState.lastAction.card.symbol + gameState.lastAction.card.value,
+      "instruction-card",
+    );
+  }
 }
 
 function renderGame() {
@@ -200,12 +247,20 @@ function renderGame() {
   const ownCards = isHost ? gameState.playerOne : gameState.playerTwo;
   const otherCards = isHost ? gameState.playerTwo : gameState.playerOne;
   const isOwnTurn = gameState.currentPlayer === getOwnPlayerKey();
-  const displayedCenter = gameState.center
-    ?? (gameState.selectedSource === "center" ? gameState.selected : null);
-  const displayedDraw = gameState.selectedSource === "deck" ? gameState.selected : null;
+  const centerIsVisible = Boolean(gameState.lastAction) || isOwnTurn;
+  const displayedCenter = centerIsVisible ? gameState.center : null;
+  const displayedDraw = isOwnTurn && gameState.selectedSource === "deck"
+    ? gameState.selected
+    : null;
 
   renderHand(selfHand, ownCards, false, isOwnTurn && ["place", "discard"].includes(gameState.phase));
-  renderHand(opponentHand, otherCards, true, false);
+  renderHand(
+    opponentHand,
+    otherCards,
+    true,
+    false,
+    gameState.revealsByPlayer?.[getOtherPlayerKey()] ?? [],
+  );
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
   selfTurnMark.classList.toggle("hidden", !isOwnTurn);
@@ -236,7 +291,7 @@ function displayRoomCode(code) {
 function updateRoomCodeDisplay() {
   const glyphs = Array.from({ length: 3 }, (_, index) => {
     const digit = roomInput.value[index];
-    return digit ? CARD_VALUES[Number(digit) - 1] : "·";
+    return digit ? CARD_VALUES[Number(digit) - 1] : "";
   });
   [...roomCodeDisplay.children].forEach((slot, index) => {
     slot.textContent = glyphs[index];
@@ -254,8 +309,8 @@ function showRoom(code, host) {
   leaveButton.setAttribute("aria-label", "退出房间");
   roomMeta.classList.remove("hidden");
   document.body.classList.add("game-active");
-  tradeCard.disabled = false;
-  drawDeck.disabled = false;
+  tradeCard.disabled = true;
+  drawDeck.disabled = true;
   setStatus(host ? "等待另一位玩家加入…" : "正在加入房间…", false);
 }
 
@@ -329,7 +384,10 @@ function wireConnection(conn) {
     setStatus("两位玩家已连接，可以开始游戏！", true);
     playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
     playerTwoState.classList.add("online");
-    if (isHost && gameState) send({ type: "game-state", state: gameState });
+    if (isHost) {
+      if (!gameState) initializeGame();
+      send({ type: "game-state", state: gameState });
+    }
   });
 
   conn.on("data", (data) => {
@@ -367,7 +425,6 @@ function hostRoom() {
   lobbyMessage.textContent = "";
   const code = makeRoomCode();
   showRoom(code, true);
-  initializeGame();
   peer = createPeer(`${ROOM_PREFIX}${code}`);
 
   peer.on("open", () => setStatus("等待另一位玩家加入…", false));
@@ -438,8 +495,17 @@ tradeCard.addEventListener("click", () => {
     || gameState.phase !== "choose-source"
     || !gameState.center
   ) return;
+  if (gameState.lastAction) gameState.lastAction.promptVisible = false;
   gameState.selected = gameState.center;
+  gameState.turnContext = {
+    source: "center",
+    sourceOwner: gameState.centerOwner,
+    cardId: gameState.center.id,
+    card: gameState.center,
+    placedIndex: null,
+  };
   gameState.center = null;
+  gameState.centerOwner = null;
   gameState.selectedSource = "center";
   gameState.phase = "place";
   publishGameState();
@@ -452,7 +518,15 @@ drawDeck.addEventListener("click", () => {
     || gameState.phase !== "choose-source"
     || gameState.deck.length === 0
   ) return;
+  if (gameState.lastAction) gameState.lastAction.promptVisible = false;
   gameState.selected = gameState.deck.shift();
+  gameState.turnContext = {
+    source: "deck",
+    sourceOwner: null,
+    cardId: gameState.selected.id,
+    card: gameState.selected,
+    placedIndex: null,
+  };
   gameState.selectedSource = "deck";
   gameState.phase = "place";
   drawDeck.classList.remove("drawing");
