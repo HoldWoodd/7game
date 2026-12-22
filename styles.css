@@ -191,6 +191,24 @@ body.game-active {
 .player-zone { position: relative; min-height: 0; }
 .opponent-zone { border-bottom: 2px solid var(--ink-dim); }
 .self-zone { border-top: 2px solid var(--ink-dim); }
+.turn-instruction {
+  position: absolute;
+  z-index: 6;
+  left: 8px;
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  color: var(--ink);
+  font-size: 44px;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.turn-instruction:empty { display: none; }
+.instruction-card { display: inline-flex; gap: 2px; color: #ffe8b2; }
+.instruction-tail { margin-left: 22px; }
 .player-stamp {
   position: absolute;
   left: 8px;
@@ -353,6 +371,8 @@ body.game-active {
   .player-stamp { left: 12px; top: 12px; }
   .self-stamp { top: 12px; bottom: auto; }
   .player-glyph { font-size: 64px; }
+  .turn-instruction { left: 6px; bottom: calc(100% + 7px); gap: 4px; font-size: 28px; min-height: 34px; }
+  .instruction-tail { margin-left: 9px; }
   .hand-space { left: auto; right: 0; width: 80%; }
   .self-hand { top: 0; bottom: auto; }
   .table-zone { gap: 8%; padding-left: 30%; }

@@ -23,6 +23,7 @@ const centerSuit = document.querySelector("#center-suit");
 const centerValue = document.querySelector("#center-value");
 const drawSuit = document.querySelector("#draw-suit");
 const drawValue = document.querySelector("#draw-value");
+const turnInstruction = document.querySelector("#turn-instruction");
 
 const CARD_SYMBOLS = ["󷟰", "󷡠", "󷠠", "󷠍", "󷟐", "󷞐", "󷡐"];
 const CARD_VALUES = ["󷀩", "󷀪", "󷀫", "󷀬", "󷀭", "󷀮", "󷀱"];
@@ -62,6 +63,7 @@ function initializeGame() {
     phase: "choose-source",
     selected: null,
     selectedSource: null,
+    lastAction: null,
   };
   renderGame();
 }
@@ -135,10 +137,43 @@ function handleHandSlotClick(index) {
   }
 
   if (gameState.phase === "discard" && hand[index]) {
-    gameState.center = hand.splice(index, 1)[0];
+    const playedCard = hand.splice(index, 1)[0];
+    gameState.center = playedCard;
+    gameState.lastAction = { player: getOwnPlayerKey(), card: playedCard };
     gameState.phase = "choose-source";
     gameState.currentPlayer = getOtherPlayerKey();
     publishGameState();
+  }
+}
+
+function appendInstructionGlyphs(text, className = "") {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  turnInstruction.append(span);
+}
+
+function renderTurnInstruction(isOwnTurn) {
+  turnInstruction.replaceChildren();
+
+  if (isOwnTurn && gameState.phase === "place" && gameState.selected) {
+    appendInstructionGlyphs("󷌱󷏇");
+    appendInstructionGlyphs(gameState.selected.symbol + gameState.selected.value, "instruction-card");
+    appendInstructionGlyphs("󷏋󷖐󷘰󷎰󷗅", "instruction-tail");
+    return;
+  }
+
+  if (isOwnTurn && gameState.phase === "discard") {
+    appendInstructionGlyphs("󷏆󷀩󷗅󷙁󷎰󷗅");
+    return;
+  }
+
+  if (!isOwnTurn && gameState.lastAction?.player === getOwnPlayerKey()) {
+    appendInstructionGlyphs("󷌱󷏆");
+    appendInstructionGlyphs(
+      gameState.lastAction.card.symbol + gameState.lastAction.card.value,
+      "instruction-card",
+    );
   }
 }
 
@@ -166,6 +201,7 @@ function renderGame() {
   drawDeck.classList.toggle("locked-source", gameState.selectedSource === "deck");
   tradeCard.disabled = !isOwnTurn || gameState.phase !== "choose-source" || !gameState.center;
   drawDeck.disabled = !isOwnTurn || gameState.phase !== "choose-source" || gameState.deck.length === 0;
+  renderTurnInstruction(isOwnTurn);
   scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
 }
 
