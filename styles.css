@@ -220,11 +220,17 @@ body.game-active {
   left: 18%;
   right: 18%;
   height: 68%;
-  border: 1px solid rgba(234,213,163,.11);
-  background: repeating-linear-gradient(90deg, transparent 0, transparent calc(12.5% - 1px), rgba(234,213,163,.08) calc(12.5% - 1px), rgba(234,213,163,.08) 12.5%);
+  border: 2px solid rgba(234, 213, 163, .48);
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 2px),
+    rgba(234, 213, 163, .42) calc(10% - 2px),
+    rgba(234, 213, 163, .42) 10%
+  );
 }
 .opponent-hand { top: 0; border-top: 0; }
-.self-hand { bottom: 0; border-bottom: 0; }
+.self-hand { bottom: 22px; }
 
 .opponent-deck {
   position: absolute;
@@ -321,6 +327,7 @@ body.game-active {
   .player-glyph { height: 40px; }
   .opponent-deck { right: 13px; top: 12px; width: 54px; height: 74px; }
   .hand-space { left: 20%; right: 20%; }
+  .self-hand { bottom: 16px; }
   .table-zone { gap: 48px; }
   .table-card, .draw-pile { width: 88px; }
   .turn-sigil { display: none; }
