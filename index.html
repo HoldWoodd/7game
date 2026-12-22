@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="7game 双人联机小游戏框架">
   <title>7game · 双人房间</title>
-  <link rel="stylesheet" href="styles.css?v=20261222-4">
+  <link rel="stylesheet" href="styles.css?v=20261222-5">
 </head>
-<body>
+<body class="game-active">
   <main class="shell">
     <header>
       <p class="eyebrow">PEER-TO-PEER MINI GAME</p>
@@ -15,31 +15,35 @@
       <p class="subtitle">创建房间，邀请朋友，一起开局。</p>
     </header>
 
-    <section id="lobby" class="card lobby" aria-labelledby="lobby-title">
-      <h2 id="lobby-title">进入游戏</h2>
-      <button id="create-room" class="primary">创建房间</button>
-      <div class="divider"><span>或者</span></div>
-      <form id="join-form">
-        <label for="room-code">输入 6 位房间号</label>
-        <div class="join-row">
-          <input id="room-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="例如 123456" required>
-          <button class="secondary" type="submit">加入房间</button>
+    <section id="lobby" class="left-console" aria-label="房间控制">
+      <div class="lobby-menu">
+        <button id="create-room" class="alien-menu-option alien-word exact-text" aria-label="创建房间">󷏀󷚠</button>
+        <form id="join-form" class="join-option">
+          <button class="alien-menu-option alien-word exact-text" type="submit" aria-label="加入房间">󷆀󷚠</button>
+          <label class="alien-code-entry" for="room-code">
+            <input id="room-code" inputmode="numeric" maxlength="3" pattern="[1-7]{3}" autocomplete="off" required>
+            <span id="room-code-display" class="alien-word exact-text" aria-hidden="true">···</span>
+          </label>
+        </form>
+      </div>
+      <section id="room-meta" class="room-meta hidden" aria-label="房间信息">
+        <div class="room-meta-line">
+          <i id="status-dot" class="status-dot waiting"></i>
+          <b id="room-title" class="alien-word exact-text alien-room-id">···</b>
+          <button id="copy-code" class="icon-control alien-word" aria-label="复制房间号">&#xF70B2;</button>
         </div>
-      </form>
-      <p id="lobby-message" class="message" role="status"></p>
+        <div id="connection-status" class="sr-only" role="status">正在连接服务器…</div>
+      </section>
+      <p id="lobby-message" class="message sr-only" role="status"></p>
     </section>
 
-    <section id="room" class="room game-board hidden" aria-labelledby="game-mark">
+    <section id="room" class="room game-board" aria-labelledby="game-mark">
       <header class="game-bar">
         <div class="game-identity">
           <span id="game-mark" class="alien-word exact-text game-title-glyph" aria-label="7game">󷀱󷉦󷗅</span>
-          <span class="room-number" aria-label="房间号"><i id="status-dot" class="status-dot waiting"></i><b id="room-title">------</b></span>
-          <button id="copy-code" class="icon-control alien-word" aria-label="复制房间号">&#xF70B2;</button>
         </div>
         <button id="leave-room" class="exit-control alien-word exact-text exit-glyph" aria-label="退出房间">󷑎</button>
       </header>
-
-      <div id="connection-status" class="sr-only" role="status">正在连接服务器…</div>
 
       <section class="player-zone opponent-zone" aria-label="对手区域">
         <div id="opponent-instruction" class="turn-instruction opponent-instruction alien-word exact-text" aria-live="polite"></div>
@@ -93,6 +97,6 @@
 
   <footer>无需注册 · 点对点连接 · 刷新页面即可退出</footer>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="app.js?v=20261222-4"></script>
+  <script src="app.js?v=20261222-5"></script>
 </body>
 </html>

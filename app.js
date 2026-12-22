@@ -5,6 +5,8 @@ const room = document.querySelector("#room");
 const createButton = document.querySelector("#create-room");
 const joinForm = document.querySelector("#join-form");
 const roomInput = document.querySelector("#room-code");
+const roomCodeDisplay = document.querySelector("#room-code-display");
+const roomMeta = document.querySelector("#room-meta");
 const lobbyMessage = document.querySelector("#lobby-message");
 const roomTitle = document.querySelector("#room-title");
 const copyButton = document.querySelector("#copy-code");
@@ -217,17 +219,28 @@ function renderGame() {
 }
 
 function makeRoomCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
+  return Array.from({ length: 3 }, () => String(Math.floor(1 + Math.random() * 7))).join("");
+}
+
+function displayRoomCode(code) {
+  return [...code].map((digit) => CARD_VALUES[Number(digit) - 1] ?? "·").join("");
+}
+
+function updateRoomCodeDisplay() {
+  roomCodeDisplay.textContent = Array.from({ length: 3 }, (_, index) => {
+    const digit = roomInput.value[index];
+    return digit ? CARD_VALUES[Number(digit) - 1] : "·";
+  }).join("");
 }
 
 function showRoom(code, host) {
   roomCode = code;
   isHost = host;
-  roomTitle.textContent = code;
+  roomTitle.textContent = displayRoomCode(code);
   playerOne.textContent = host ? "你（房主）" : "房主";
   playerTwo.textContent = host ? "等待玩家" : "你（玩家 2）";
-  lobby.classList.add("hidden");
-  room.classList.remove("hidden");
+  lobby.classList.add("room-live");
+  roomMeta.classList.remove("hidden");
   document.body.classList.add("game-active");
   tradeCard.disabled = false;
   drawDeck.disabled = false;
@@ -325,17 +338,20 @@ createButton.addEventListener("click", hostRoom);
 joinForm.addEventListener("submit", (event) => {
   event.preventDefault();
   const code = roomInput.value.trim();
-  if (!/^\d{6}$/.test(code)) {
-    showError("请输入正确的 6 位房间号。");
+  if (!/^[1-7]{3}$/.test(code)) {
+    showError("请输入三个 1 至 7 的房间数字。");
     return;
   }
   joinRoom(code);
 });
 
 roomInput.addEventListener("input", () => {
-  roomInput.value = roomInput.value.replace(/\D/g, "").slice(0, 6);
+  roomInput.value = roomInput.value.replace(/[^1-7]/g, "").slice(0, 3);
+  updateRoomCodeDisplay();
   lobbyMessage.textContent = "";
 });
+
+updateRoomCodeDisplay();
 
 tradeCard.addEventListener("click", () => {
   if (
@@ -376,6 +392,9 @@ copyButton.addEventListener("click", async () => {
 leaveButton.addEventListener("click", () => window.location.reload());
 
 window.addEventListener("beforeunload", () => peer?.destroy());
+
+renderHand(selfHand, [], false, false);
+renderHand(opponentHand, [], true, false);
 
 if (typeof Peer === "undefined") {
   showError("联机组件加载失败，请检查网络后刷新页面。");
