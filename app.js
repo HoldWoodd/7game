@@ -24,6 +24,7 @@ const centerValue = document.querySelector("#center-value");
 const drawSuit = document.querySelector("#draw-suit");
 const drawValue = document.querySelector("#draw-value");
 const turnInstruction = document.querySelector("#turn-instruction");
+const opponentInstruction = document.querySelector("#opponent-instruction");
 
 const CARD_SYMBOLS = ["󷟰", "󷡠", "󷠠", "󷠍", "󷟐", "󷞐", "󷡐"];
 const CARD_VALUES = ["󷀩", "󷀪", "󷀫", "󷀬", "󷀭", "󷀮", "󷀱"];
@@ -146,35 +147,45 @@ function handleHandSlotClick(index) {
   }
 }
 
-function appendInstructionGlyphs(text, className = "") {
+function appendInstructionGlyphs(container, text, className = "") {
   const span = document.createElement("span");
   span.className = className;
   span.textContent = text;
-  turnInstruction.append(span);
+  container.append(span);
 }
 
-function renderTurnInstruction(isOwnTurn) {
-  turnInstruction.replaceChildren();
+function renderPhaseInstruction(container, active, playerKey) {
+  container.replaceChildren();
 
-  if (isOwnTurn && gameState.phase === "place" && gameState.selected) {
-    appendInstructionGlyphs("󷌱󷏇");
-    appendInstructionGlyphs(gameState.selected.symbol + gameState.selected.value, "instruction-card");
-    appendInstructionGlyphs("󷏋󷖐󷘰󷎰󷗅", "instruction-tail");
-    return;
-  }
-
-  if (isOwnTurn && gameState.phase === "discard") {
-    appendInstructionGlyphs("󷏆󷀩󷗅󷙁󷎰󷗅");
-    return;
-  }
-
-  if (!isOwnTurn && gameState.lastAction?.player === getOwnPlayerKey()) {
-    appendInstructionGlyphs("󷌱󷏆");
+  if (active && gameState.phase === "place" && gameState.selected) {
+    appendInstructionGlyphs(container, "󷌱󷏇");
     appendInstructionGlyphs(
+      container,
+      gameState.selected.symbol + gameState.selected.value,
+      "instruction-card",
+    );
+    appendInstructionGlyphs(container, "󷏋󷖐󷘰󷎰󷗅", "instruction-tail");
+    return;
+  }
+
+  if (active && gameState.phase === "discard") {
+    appendInstructionGlyphs(container, "󷏆󷀩󷗅󷙁󷎰󷗅");
+    return;
+  }
+
+  if (!active && gameState.lastAction?.player === playerKey) {
+    appendInstructionGlyphs(container, "󷌱󷏆");
+    appendInstructionGlyphs(
+      container,
       gameState.lastAction.card.symbol + gameState.lastAction.card.value,
       "instruction-card",
     );
   }
+}
+
+function renderTurnInstructions(isOwnTurn) {
+  renderPhaseInstruction(turnInstruction, isOwnTurn, getOwnPlayerKey());
+  renderPhaseInstruction(opponentInstruction, !isOwnTurn, getOtherPlayerKey());
 }
 
 function renderGame() {
@@ -201,7 +212,7 @@ function renderGame() {
   drawDeck.classList.toggle("locked-source", gameState.selectedSource === "deck");
   tradeCard.disabled = !isOwnTurn || gameState.phase !== "choose-source" || !gameState.center;
   drawDeck.disabled = !isOwnTurn || gameState.phase !== "choose-source" || gameState.deck.length === 0;
-  renderTurnInstruction(isOwnTurn);
+  renderTurnInstructions(isOwnTurn);
   scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
 }
 

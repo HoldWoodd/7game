@@ -207,6 +207,7 @@ body.game-active {
   pointer-events: none;
 }
 .turn-instruction:empty { display: none; }
+.opponent-instruction { top: calc(100% + 12px); bottom: auto; }
 .instruction-card { display: inline-flex; gap: 2px; color: #ffe8b2; }
 .instruction-tail { margin-left: 22px; }
 .player-stamp {
@@ -228,9 +229,9 @@ body.game-active {
 
 .hand-space {
   position: absolute;
-  left: auto;
+  left: 16.5%;
   right: 0;
-  width: 55%;
+  width: auto;
   height: 100%;
   border: 2px solid var(--ink-soft);
   display: grid;
@@ -293,8 +294,8 @@ body.game-active {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10%;
-  padding-left: 45.5%;
+  gap: 7.8%;
+  padding-left: 16.5%;
 }
 .table-card, .draw-pile {
   position: relative;
@@ -332,7 +333,7 @@ body.game-active {
 
 .turn-sigil {
   position: absolute;
-  left: 78%;
+  left: 51%;
   display: grid;
   place-items: center;
   min-width: 120px;
@@ -372,6 +373,7 @@ body.game-active {
   .self-stamp { top: 12px; bottom: auto; }
   .player-glyph { font-size: 64px; }
   .turn-instruction { left: 6px; bottom: calc(100% + 7px); gap: 4px; font-size: 28px; min-height: 34px; }
+  .opponent-instruction { top: calc(100% + 7px); bottom: auto; }
   .instruction-tail { margin-left: 9px; }
   .hand-space { left: auto; right: 0; width: 80%; }
   .self-hand { top: 0; bottom: auto; }

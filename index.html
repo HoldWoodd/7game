@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="7game 双人联机小游戏框架">
   <title>7game · 双人房间</title>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261222-2">
 </head>
 <body>
   <main class="shell">
@@ -42,6 +42,7 @@
       <div id="connection-status" class="sr-only" role="status">正在连接服务器…</div>
 
       <section class="player-zone opponent-zone" aria-label="对手区域">
+        <div id="opponent-instruction" class="turn-instruction opponent-instruction alien-word exact-text" aria-live="polite"></div>
         <div class="player-stamp">
           <span class="alien-word exact-text player-glyph" aria-hidden="true">󷌻</span>
           <span id="player-two" class="sr-only">等待玩家</span>
@@ -91,6 +92,6 @@
 
   <footer>无需注册 · 点对点连接 · 刷新页面即可退出</footer>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261222-2"></script>
 </body>
 </html>
