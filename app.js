@@ -21,6 +21,8 @@ const selfHand = document.querySelector("#self-hand");
 const opponentHand = document.querySelector("#opponent-hand");
 const centerSuit = document.querySelector("#center-suit");
 const centerValue = document.querySelector("#center-value");
+const drawSuit = document.querySelector("#draw-suit");
+const drawValue = document.querySelector("#draw-value");
 
 const CARD_SYMBOLS = ["󷟰", "󷡠", "󷠠", "󷠍", "󷟐", "󷞐", "󷡐"];
 const CARD_VALUES = ["󷀩", "󷀪", "󷀫", "󷀬", "󷀭", "󷀮", "󷀱"];
@@ -56,6 +58,10 @@ function initializeGame() {
     playerTwo: deck.splice(0, 9),
     center: deck.shift(),
     deck,
+    currentPlayer: Math.random() < 0.5 ? "playerOne" : "playerTwo",
+    phase: "choose-source",
+    selected: null,
+    selectedSource: null,
   };
   renderGame();
 }
@@ -77,13 +83,62 @@ function createMiniCard(card, hidden) {
   return cardElement;
 }
 
-function renderHand(container, cards, hidden) {
+function renderHand(container, cards, hidden, interactive) {
   container.replaceChildren();
   for (let index = 0; index < 10; index += 1) {
     const slot = document.createElement("div");
     slot.className = "hand-slot";
     if (cards[index]) slot.append(createMiniCard(cards[index], hidden));
+    if (interactive) {
+      slot.classList.add("interactive-slot");
+      slot.addEventListener("click", () => handleHandSlotClick(index));
+    }
+    if (
+      interactive
+      && gameState.phase === "place"
+      && gameState.currentPlayer === getOwnPlayerKey()
+      && index === 9
+    ) {
+      const marker = document.createElement("span");
+      marker.className = "placement-marker alien-word exact-text";
+      marker.innerHTML = "󷆀<br>󷋧";
+      slot.append(marker);
+    }
     container.append(slot);
+  }
+}
+
+function getOwnPlayerKey() {
+  return isHost ? "playerOne" : "playerTwo";
+}
+
+function getOtherPlayerKey() {
+  return isHost ? "playerTwo" : "playerOne";
+}
+
+function publishGameState() {
+  renderGame();
+  send({ type: "game-state", state: gameState });
+}
+
+function handleHandSlotClick(index) {
+  if (!gameState || gameState.currentPlayer !== getOwnPlayerKey()) return;
+  const hand = gameState[getOwnPlayerKey()];
+
+  if (gameState.phase === "place" && gameState.selected && index <= hand.length) {
+    hand.splice(index, 0, gameState.selected);
+    gameState.selected = null;
+    gameState.selectedSource = null;
+    gameState.phase = "discard";
+    publishGameState();
+    return;
+  }
+
+  if (gameState.phase === "discard" && hand[index]) {
+    gameState.center = hand.splice(index, 1)[0];
+    gameState.phase = "choose-source";
+    gameState.currentPlayer = getOtherPlayerKey();
+    publishGameState();
   }
 }
 
@@ -91,10 +146,26 @@ function renderGame() {
   if (!gameState) return;
   const ownCards = isHost ? gameState.playerOne : gameState.playerTwo;
   const otherCards = isHost ? gameState.playerTwo : gameState.playerOne;
-  renderHand(selfHand, ownCards, false);
-  renderHand(opponentHand, otherCards, true);
-  centerSuit.textContent = gameState.center?.symbol ?? "";
-  centerValue.textContent = gameState.center?.value ?? "";
+  const isOwnTurn = gameState.currentPlayer === getOwnPlayerKey();
+  const displayedCenter = gameState.center
+    ?? (gameState.selectedSource === "center" ? gameState.selected : null);
+  const displayedDraw = gameState.selectedSource === "deck" ? gameState.selected : null;
+
+  renderHand(selfHand, ownCards, false, isOwnTurn && ["place", "discard"].includes(gameState.phase));
+  renderHand(opponentHand, otherCards, true, false);
+  selfHand.classList.toggle("is-turn", isOwnTurn);
+  opponentHand.classList.toggle("is-turn", !isOwnTurn);
+  room.classList.toggle("waiting-turn", !isOwnTurn);
+
+  centerSuit.textContent = displayedCenter?.symbol ?? "";
+  centerValue.textContent = displayedCenter?.value ?? "";
+  drawSuit.textContent = displayedDraw?.symbol ?? "";
+  drawValue.textContent = displayedDraw?.value ?? "";
+  drawDeck.classList.toggle("showing-card", Boolean(displayedDraw));
+  tradeCard.classList.toggle("locked-source", gameState.selectedSource === "center");
+  drawDeck.classList.toggle("locked-source", gameState.selectedSource === "deck");
+  tradeCard.disabled = !isOwnTurn || gameState.phase !== "choose-source" || !gameState.center;
+  drawDeck.disabled = !isOwnTurn || gameState.phase !== "choose-source" || gameState.deck.length === 0;
   scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
 }
 
@@ -220,13 +291,33 @@ roomInput.addEventListener("input", () => {
 });
 
 tradeCard.addEventListener("click", () => {
-  tradeCard.classList.toggle("selected");
+  if (
+    !gameState
+    || gameState.currentPlayer !== getOwnPlayerKey()
+    || gameState.phase !== "choose-source"
+    || !gameState.center
+  ) return;
+  gameState.selected = gameState.center;
+  gameState.center = null;
+  gameState.selectedSource = "center";
+  gameState.phase = "place";
+  publishGameState();
 });
 
 drawDeck.addEventListener("click", () => {
+  if (
+    !gameState
+    || gameState.currentPlayer !== getOwnPlayerKey()
+    || gameState.phase !== "choose-source"
+    || gameState.deck.length === 0
+  ) return;
+  gameState.selected = gameState.deck.shift();
+  gameState.selectedSource = "deck";
+  gameState.phase = "place";
   drawDeck.classList.remove("drawing");
   void drawDeck.offsetWidth;
   drawDeck.classList.add("drawing");
+  publishGameState();
 });
 
 copyButton.addEventListener("click", async () => {
