@@ -17,12 +17,86 @@ const playerTwoState = document.querySelector("#player-two-state");
 const tradeCard = document.querySelector("#trade-card");
 const drawDeck = document.querySelector("#draw-deck");
 const scoreElement = document.querySelector("#score");
+const selfHand = document.querySelector("#self-hand");
+const opponentHand = document.querySelector("#opponent-hand");
+const centerSuit = document.querySelector("#center-suit");
+const centerValue = document.querySelector("#center-value");
+
+const CARD_SYMBOLS = ["󷟰", "󷡠", "󷠠", "󷠍", "󷟐", "󷞐", "󷡐"];
+const CARD_VALUES = ["󷀩", "󷀪", "󷀫", "󷀬", "󷀭", "󷀮", "󷀱"];
 
 let peer = null;
 let connection = null;
 let roomCode = "";
 let isHost = false;
-let score = 0;
+let gameState = null;
+
+function makeDeck() {
+  return CARD_SYMBOLS.flatMap((symbol, symbolIndex) =>
+    CARD_VALUES.map((value, valueIndex) => ({
+      id: `${symbolIndex}-${valueIndex}`,
+      symbol,
+      value,
+    })),
+  );
+}
+
+function shuffle(cards) {
+  for (let index = cards.length - 1; index > 0; index -= 1) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [cards[index], cards[randomIndex]] = [cards[randomIndex], cards[index]];
+  }
+  return cards;
+}
+
+function initializeGame() {
+  const deck = shuffle(makeDeck());
+  gameState = {
+    playerOne: deck.splice(0, 9),
+    playerTwo: deck.splice(0, 9),
+    center: deck.shift(),
+    deck,
+  };
+  renderGame();
+}
+
+function createMiniCard(card, hidden) {
+  const cardElement = document.createElement("div");
+  cardElement.className = hidden ? "mini-card card-back" : "mini-card card-face";
+
+  if (!hidden) {
+    const symbol = document.createElement("span");
+    const value = document.createElement("span");
+    symbol.className = "alien-word exact-text mini-symbol";
+    value.className = "alien-word exact-text mini-value";
+    symbol.textContent = card.symbol;
+    value.textContent = card.value;
+    cardElement.append(symbol, value);
+  }
+
+  return cardElement;
+}
+
+function renderHand(container, cards, hidden) {
+  container.replaceChildren();
+  for (let index = 0; index < 10; index += 1) {
+    const slot = document.createElement("div");
+    slot.className = "hand-slot";
+    if (cards[index]) slot.append(createMiniCard(cards[index], hidden));
+    container.append(slot);
+  }
+}
+
+function renderGame() {
+  if (!gameState) return;
+  const ownCards = isHost ? gameState.playerOne : gameState.playerTwo;
+  const otherCards = isHost ? gameState.playerTwo : gameState.playerOne;
+  renderHand(selfHand, ownCards, false);
+  renderHand(opponentHand, otherCards, true);
+  centerSuit.textContent = gameState.center?.symbol ?? "";
+  centerValue.textContent = gameState.center?.value ?? "";
+  scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
+}
 
 function makeRoomCode() {
   return String(Math.floor(100000 + Math.random() * 900000));
@@ -64,13 +138,13 @@ function wireConnection(conn) {
     setStatus("两位玩家已连接，可以开始游戏！", true);
     playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
     playerTwoState.classList.add("online");
-    send({ type: "sync", score });
+    if (isHost && gameState) send({ type: "game-state", state: gameState });
   });
 
   conn.on("data", (data) => {
-    if (data?.type === "score" || data?.type === "sync") {
-      score = Number(data.score) || 0;
-      scoreElement.textContent = String(score).padStart(2, "0");
+    if (data?.type === "game-state" && data.state) {
+      gameState = data.state;
+      renderGame();
     }
   });
 
@@ -92,6 +166,7 @@ function hostRoom() {
   lobbyMessage.textContent = "";
   const code = makeRoomCode();
   showRoom(code, true);
+  initializeGame();
   peer = createPeer(`${ROOM_PREFIX}${code}`);
 
   peer.on("open", () => setStatus("等待另一位玩家加入…", false));
@@ -144,22 +219,14 @@ roomInput.addEventListener("input", () => {
   lobbyMessage.textContent = "";
 });
 
-function registerTableInteraction(kind) {
-  score += 1;
-  scoreElement.textContent = String(score).padStart(2, "0");
-  send({ type: "score", score, action: kind });
-}
-
 tradeCard.addEventListener("click", () => {
   tradeCard.classList.toggle("selected");
-  registerTableInteraction("trade");
 });
 
 drawDeck.addEventListener("click", () => {
   drawDeck.classList.remove("drawing");
   void drawDeck.offsetWidth;
   drawDeck.classList.add("drawing");
-  registerTableInteraction("draw");
 });
 
 copyButton.addEventListener("click", async () => {
