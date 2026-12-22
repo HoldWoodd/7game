@@ -181,7 +181,8 @@ body.game-active {
 
 .game-identity { display: flex; align-items: center; gap: 18px; }
 .exact-glyph { display: block; width: auto; object-fit: contain; }
-.game-title-glyph { height: 52px; }
+.exact-text { font-variation-settings: "wght" 390; }
+.game-title-glyph { display: block; font-size: 52px; }
 .room-number { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; letter-spacing: .16em; }
 .room-number b { font-weight: 500; }
 .icon-control, .exit-control {
@@ -192,7 +193,7 @@ body.game-active {
 .icon-control { font-size: 25px; opacity: .7; }
 .icon-control.copied { color: #fff0c6; opacity: 1; transform: scale(1.18); }
 .exit-control { display: grid; place-items: center; }
-.exit-glyph { height: 54px; }
+.exit-glyph { font-size: 54px; }
 .icon-control:hover, .exit-control:hover { color: #fff0c6; }
 
 .player-zone { position: relative; min-height: 0; }
@@ -207,7 +208,7 @@ body.game-active {
   gap: 12px;
 }
 .self-stamp { top: auto; bottom: 20px; }
-.player-glyph { width: auto; height: 52px; }
+.player-glyph { display: block; font-size: 52px; }
 .signal-bars { height: 22px; display: flex; align-items: end; gap: 3px; opacity: .28; }
 .signal-bars i { width: 3px; background: var(--ink); }
 .signal-bars i:nth-child(1) { height: 7px; }
@@ -265,6 +266,14 @@ body.game-active {
   justify-content: center;
   gap: clamp(42px, 9vw, 138px);
 }
+.versus-glyph {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font-size: clamp(28px, 3vw, 42px);
+  color: var(--ink-soft);
+  transform: translate(-50%, -50%);
+}
 .table-card, .draw-pile {
   position: relative;
   width: clamp(96px, 10vw, 138px);
@@ -318,13 +327,13 @@ body.game-active {
   .game-board { grid-template-rows: 62px minmax(140px, 1fr) minmax(200px, 1.25fr) minmax(140px, 1fr); min-height: 560px; }
   .game-bar { height: 62px; padding: 0 14px; }
   .game-identity { gap: 10px; }
-  .game-title-glyph { height: 40px; }
-  .exit-glyph { height: 42px; }
+  .game-title-glyph { font-size: 40px; }
+  .exit-glyph { font-size: 42px; }
   .icon-control { display: none; }
   .room-number { font-size: 10px; }
   .player-stamp { left: 12px; top: 12px; }
   .self-stamp { top: auto; bottom: 12px; }
-  .player-glyph { height: 40px; }
+  .player-glyph { font-size: 40px; }
   .opponent-deck { right: 13px; top: 12px; width: 54px; height: 74px; }
   .hand-space { left: 20%; right: 20%; }
   .self-hand { bottom: 16px; }

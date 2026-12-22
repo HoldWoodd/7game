@@ -32,18 +32,18 @@
     <section id="room" class="room game-board hidden" aria-labelledby="game-mark">
       <header class="game-bar">
         <div class="game-identity">
-          <img id="game-mark" class="exact-glyph game-title-glyph" src="assets/glyphs/game-title.png" alt="7game">
+          <span id="game-mark" class="alien-word exact-text game-title-glyph" aria-label="7game">󷀱󷉦󷗅</span>
           <span class="room-number" aria-label="房间号"><i id="status-dot" class="status-dot waiting"></i><b id="room-title">------</b></span>
           <button id="copy-code" class="icon-control alien-word" aria-label="复制房间号">&#xF70B2;</button>
         </div>
-        <button id="leave-room" class="exit-control" aria-label="退出房间"><img class="exact-glyph exit-glyph" src="assets/glyphs/exit.png" alt=""></button>
+        <button id="leave-room" class="exit-control alien-word exact-text exit-glyph" aria-label="退出房间">󷑎</button>
       </header>
 
       <div id="connection-status" class="sr-only" role="status">正在连接服务器…</div>
 
       <section class="player-zone opponent-zone" aria-label="对手区域">
         <div class="player-stamp">
-          <img class="exact-glyph player-glyph" src="assets/glyphs/player-two.png" alt="">
+          <span class="alien-word exact-text player-glyph" aria-hidden="true">󷌻</span>
           <span id="player-two" class="sr-only">等待玩家</span>
           <span id="player-two-state" class="signal-bars" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
@@ -57,15 +57,17 @@
         <button id="trade-card" class="table-card trade-card" disabled aria-label="交易牌">
           <span class="card-corners"></span>
           <span class="alien-word card-symbol">&#xF7240;</span>
-          <span class="alien-word card-label">&#xF71B0;&#xF71B6;</span>
+          <span class="alien-word exact-text card-label">󷗅</span>
         </button>
+
+        <span class="alien-word exact-text versus-glyph" aria-hidden="true">󷒄</span>
 
         <button id="draw-deck" class="draw-pile" disabled aria-label="抽牌">
           <span class="deck-shadow back-one"></span>
           <span class="deck-shadow back-two"></span>
           <span class="deck-face">
             <i class="orbit-mark"></i>
-            <b class="alien-word">&#xF70E8;</b>
+            <b class="alien-word exact-text">󷗆</b>
           </span>
         </button>
 
@@ -80,7 +82,7 @@
         <div class="hand-space self-hand" aria-label="玩家手牌区"></div>
         <div class="player-stamp self-stamp">
           <span id="player-one" class="sr-only">房主</span>
-          <img class="exact-glyph player-glyph" src="assets/glyphs/player-one.png" alt="">
+          <span class="alien-word exact-text player-glyph" aria-hidden="true">󷌣</span>
           <span class="signal-bars online" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
       </section>
