@@ -174,11 +174,13 @@ body.game-active {
   line-height: 1;
   text-align: left;
 }
-.join-option { display: grid; gap: 18px; }
+.join-option { display: flex; align-items: flex-end; gap: 18px; }
+.join-option .alien-menu-option { flex: 0 0 150px; }
 .alien-code-entry {
   position: relative;
   display: block;
-  width: 100%;
+  flex: 0 0 210px;
+  width: 210px;
   height: 92px;
   margin: 0;
   border: 2px solid #f0d79e;
@@ -213,6 +215,13 @@ body.game-active {
   font-style: normal;
 }
 .alien-code-display i:last-child { border-right: 0; }
+.room-not-found {
+  align-self: center;
+  margin-left: 10px;
+  color: #f0d79e;
+  font-size: 52px;
+  line-height: 1;
+}
 .room-live .lobby-menu { display: none; }
 .room-meta { margin-top: 2vh; }
 .room-meta-line { display: flex; align-items: center; gap: 20px; }

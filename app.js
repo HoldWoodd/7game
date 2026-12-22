@@ -6,6 +6,7 @@ const createButton = document.querySelector("#create-room");
 const joinForm = document.querySelector("#join-form");
 const roomInput = document.querySelector("#room-code");
 const roomCodeDisplay = document.querySelector("#room-code-display");
+const roomNotFound = document.querySelector("#room-not-found");
 const roomMeta = document.querySelector("#room-meta");
 const lobbyMessage = document.querySelector("#lobby-message");
 const roomTitle = document.querySelector("#room-title");
@@ -36,6 +37,8 @@ let connection = null;
 let roomCode = "";
 let isHost = false;
 let gameState = null;
+let pendingJoinCode = "";
+let joinAttemptTimer = null;
 
 function makeDeck() {
   return CARD_SYMBOLS.flatMap((symbol, symbolIndex) =>
@@ -265,10 +268,37 @@ function createPeer(id) {
   return new Peer(id, { debug: 1 });
 }
 
+function setRoomNotFound(visible) {
+  roomNotFound.classList.toggle("hidden", !visible);
+}
+
+function cancelPendingJoin() {
+  if (joinAttemptTimer) window.clearTimeout(joinAttemptTimer);
+  joinAttemptTimer = null;
+  pendingJoinCode = "";
+  connection?.close();
+  peer?.destroy();
+  connection = null;
+  peer = null;
+}
+
+function failPendingJoin(code) {
+  if (pendingJoinCode !== code) return;
+  cancelPendingJoin();
+  setRoomNotFound(true);
+}
+
 function wireConnection(conn) {
   connection = conn;
+  let opened = false;
 
   conn.on("open", () => {
+    opened = true;
+    if (joinAttemptTimer) window.clearTimeout(joinAttemptTimer);
+    joinAttemptTimer = null;
+    pendingJoinCode = "";
+    setRoomNotFound(false);
+    if (!isHost) showRoom(roomCode, false);
     setStatus("两位玩家已连接，可以开始游戏！", true);
     playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
     playerTwoState.classList.add("online");
@@ -283,12 +313,22 @@ function wireConnection(conn) {
   });
 
   conn.on("close", () => {
+    if (!opened && !isHost) {
+      failPendingJoin(roomCode);
+      return;
+    }
     setStatus("另一位玩家已离开", false);
     playerTwo.textContent = "等待玩家";
     playerTwoState.classList.remove("online");
   });
 
-  conn.on("error", () => setStatus("玩家连接出现问题，请刷新后重试", false));
+  conn.on("error", () => {
+    if (!opened && !isHost) {
+      failPendingJoin(roomCode);
+      return;
+    }
+    setStatus("玩家连接出现问题，请刷新后重试", false);
+  });
 }
 
 function send(payload) {
@@ -322,18 +362,23 @@ function hostRoom() {
 }
 
 function joinRoom(code) {
+  if (pendingJoinCode === code) return;
+  cancelPendingJoin();
   lobbyMessage.textContent = "";
-  showRoom(code, false);
+  setRoomNotFound(false);
+  isHost = false;
+  roomCode = code;
+  pendingJoinCode = code;
   peer = createPeer();
 
   peer.on("open", () => {
     const conn = peer.connect(`${ROOM_PREFIX}${code}`, { reliable: true });
     wireConnection(conn);
-    window.setTimeout(() => {
-      if (!conn.open) setStatus("未找到房间，请检查房间号", false);
-    }, 8000);
+    joinAttemptTimer = window.setTimeout(() => {
+      if (!conn.open) failPendingJoin(code);
+    }, 4500);
   });
-  peer.on("error", () => setStatus("加入失败，请检查房间号或稍后重试", false));
+  peer.on("error", () => failPendingJoin(code));
 }
 
 createButton.addEventListener("click", hostRoom);
@@ -352,6 +397,9 @@ roomInput.addEventListener("input", () => {
   roomInput.value = roomInput.value.replace(/[^1-7]/g, "").slice(0, 3);
   updateRoomCodeDisplay();
   lobbyMessage.textContent = "";
+  setRoomNotFound(false);
+  if (pendingJoinCode && pendingJoinCode !== roomInput.value) cancelPendingJoin();
+  if (roomInput.value.length === 3) joinRoom(roomInput.value);
 });
 
 updateRoomCodeDisplay();
