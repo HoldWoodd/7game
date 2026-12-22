@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="7game 双人联机小游戏框架">
   <title>7game · 双人房间</title>
-  <link rel="stylesheet" href="styles.css?v=20261222-2">
+  <link rel="stylesheet" href="styles.css?v=20261222-3">
 </head>
 <body>
   <main class="shell">
@@ -63,13 +63,16 @@
           <span class="deck-shadow back-two"></span>
           <span class="deck-face">
             <i class="orbit-mark"></i>
+            <span class="draw-label">
+              <i class="alien-word exact-text">󷏇</i>
+              <i class="alien-word exact-text">󷗅</i>
+            </span>
             <span id="draw-suit" class="alien-word exact-text draw-card-symbol"></span>
             <span id="draw-value" class="alien-word exact-text draw-card-value"></span>
           </span>
         </button>
 
         <div class="turn-sigil" aria-hidden="true">
-          <span class="alien-word exact-text draw-label">󷏇󷗅</span>
           <span class="remaining-line">
             <b class="alien-word exact-text">󷗆󷏘</b>
             <strong id="score" class="alien-number">30</strong>
@@ -92,6 +95,6 @@
 
   <footer>无需注册 · 点对点连接 · 刷新页面即可退出</footer>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="app.js?v=20261222-2"></script>
+  <script src="app.js?v=20261222-3"></script>
 </body>
 </html>
