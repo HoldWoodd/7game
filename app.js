@@ -91,7 +91,7 @@ function renderHand(container, cards, hidden, interactive) {
   for (let index = 0; index < 10; index += 1) {
     const slot = document.createElement("div");
     slot.className = "hand-slot";
-    if (cards[index]) slot.append(createMiniCard(cards[index], hidden));
+    if (cards[index] && !hidden) slot.append(createMiniCard(cards[index], false));
     if (interactive) {
       slot.classList.add("interactive-slot");
       slot.addEventListener("click", () => handleHandSlotClick(index));

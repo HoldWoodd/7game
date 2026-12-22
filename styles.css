@@ -141,8 +141,8 @@ body.game-active {
 
 .game-board {
   --ink: #f0d79e;
-  --ink-soft: #9b8a65;
-  --ink-dim: rgba(155, 138, 101, .72);
+  --ink-soft: #f0d79e;
+  --ink-dim: #f0d79e;
   position: relative;
   width: max(50vw, 760px);
   margin-left: auto;
@@ -158,6 +158,8 @@ body.game-active {
 }
 
 .game-board::before { display: none; }
+.game-board button:disabled { opacity: 1; }
+.game-board button:hover:not(:disabled) { transform: none; }
 
 .game-bar {
   position: relative;
@@ -246,7 +248,7 @@ body.game-active {
 }
 .hand-slot:last-child { border-right: 0; }
 .interactive-slot { cursor: pointer; }
-.interactive-slot:hover { background: rgba(234, 213, 163, .08); }
+.interactive-slot:hover { background: transparent; }
 .placement-marker {
   position: absolute;
   inset: 0;
@@ -259,7 +261,7 @@ body.game-active {
   text-align: center;
 }
 .hand-space.is-turn { border-color: var(--ink); }
-.waiting-turn .self-hand { opacity: .82; }
+.waiting-turn .self-hand { opacity: 1; }
 .mini-card {
   position: absolute;
   inset: 0;
@@ -270,24 +272,7 @@ body.game-active {
 .card-face { display: grid; grid-template-rows: 1fr 1fr; place-items: center; padding: 5% 2% 7%; }
 .mini-symbol, .mini-value { font-size: clamp(30px, 2.45vw, 50px); }
 .mini-symbol { align-self: center; }
-.card-back { opacity: .68; }
-.card-back::before {
-  content: "";
-  position: absolute;
-  inset: 5%;
-  border: 1px solid var(--ink-soft);
-}
-.card-back::after {
-  content: "";
-  position: absolute;
-  width: 42%;
-  aspect-ratio: 1;
-  left: 50%;
-  top: 50%;
-  border: 1px solid var(--ink-soft);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
+.card-back, .card-back::before, .card-back::after { display: none; }
 
 .table-zone {
   position: relative;
@@ -312,14 +297,12 @@ body.game-active {
 .card-symbol, .card-value { position: absolute; left: 0; right: 0; text-align: center; }
 .card-symbol { display: block; top: 16%; }
 .card-value { bottom: 14%; }
-.table-card:not(:disabled):hover, .table-card.selected { border-color: #fff1c7; box-shadow: 0 0 28px rgba(234,213,163,.16); transform: translateY(-5px); }
+.table-card:not(:disabled):hover, .table-card.selected { border-color: var(--ink); box-shadow: none; transform: none; }
 
 .draw-pile { border: 0; overflow: visible; }
-.deck-shadow, .deck-face { position: absolute; inset: 0; border: 2px solid var(--ink-soft); background: #000; }
-.back-one { transform: translate(-10px, 9px); opacity: .38; }
-.back-two { transform: translate(-5px, 4px); opacity: .68; }
-.deck-face { display: grid; place-items: center; }
-.deck-face::before { content: ""; position: absolute; inset: 10px; border: 1px solid var(--ink-soft); }
+.deck-shadow { display: none; }
+.deck-face { position: absolute; inset: 0; display: grid; place-items: center; border: 2px solid var(--ink-soft); background: #000; }
+.deck-face::before { display: none; }
 .orbit-mark { display: none; position: absolute; width: 54%; aspect-ratio: 1; border: 1px solid var(--ink); border-radius: 50%; }
 .orbit-mark::before { content: ""; position: absolute; left: 50%; top: -18%; bottom: -18%; border-left: 1px solid var(--ink); transform: rotate(38deg); }
 .deck-face .draw-label {
@@ -340,9 +323,9 @@ body.game-active {
 .draw-pile.showing-card .orbit-mark { display: none; }
 .draw-pile.showing-card .draw-label { display: none; }
 .draw-pile.showing-card .draw-card-symbol, .draw-pile.showing-card .draw-card-value { display: block; }
-.locked-source { border-color: #fff1c7; box-shadow: 0 0 28px rgba(234,213,163,.16); }
-.draw-pile:not(:disabled):hover .deck-face { border-color: #fff1c7; box-shadow: 0 0 28px rgba(234,213,163,.16); }
-.draw-pile.drawing .deck-face { animation: draw-card .35s ease; }
+.locked-source { border-color: var(--ink); box-shadow: none; }
+.draw-pile:not(:disabled):hover .deck-face { border-color: var(--ink); box-shadow: none; }
+.draw-pile.drawing .deck-face { animation: none; }
 
 .turn-sigil {
   position: absolute;
@@ -355,18 +338,14 @@ body.game-active {
   color: var(--ink-soft);
 }
 .remaining-line { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-.remaining-line .alien-word { font-size: 30px; font-weight: 400; }
+.remaining-line .alien-word { font-size: 36px; font-weight: 400; }
 .alien-number {
   color: var(--ink);
   font-family: "Xingyu", sans-serif;
-  font-size: 30px;
+  font-size: 36px;
   font-weight: 400;
   font-feature-settings: "ss01";
   line-height: 1;
-}
-
-@keyframes draw-card {
-  50% { transform: translate(12px, -14px) rotate(4deg); }
 }
 
 @media (max-width: 900px) {
