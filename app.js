@@ -15,7 +15,8 @@ const playerOne = document.querySelector("#player-one");
 const playerTwo = document.querySelector("#player-two");
 const playerTwoState = document.querySelector("#player-two-state");
 const playerTwoCard = document.querySelector("#player-two-card");
-const tapButton = document.querySelector("#tap-button");
+const tradeCard = document.querySelector("#trade-card");
+const drawDeck = document.querySelector("#draw-deck");
 const scoreElement = document.querySelector("#score");
 
 let peer = null;
@@ -36,6 +37,9 @@ function showRoom(code, host) {
   playerTwo.textContent = host ? "等待玩家" : "你（玩家 2）";
   lobby.classList.add("hidden");
   room.classList.remove("hidden");
+  document.body.classList.add("game-active");
+  tradeCard.disabled = false;
+  drawDeck.disabled = false;
   setStatus(host ? "等待另一位玩家加入…" : "正在加入房间…", false);
 }
 
@@ -43,7 +47,6 @@ function setStatus(text, connected) {
   statusText.textContent = text;
   statusDot.classList.toggle("connected", connected);
   statusDot.classList.toggle("waiting", !connected);
-  tapButton.disabled = !connected;
 }
 
 function showError(message) {
@@ -61,23 +64,23 @@ function wireConnection(conn) {
   conn.on("open", () => {
     setStatus("两位玩家已连接，可以开始游戏！", true);
     playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
-    playerTwoState.textContent = "在线";
-    playerTwoCard.classList.add("active");
+    playerTwoState.classList.add("online");
+    playerTwoCard.classList.add("connected");
     send({ type: "sync", score });
   });
 
   conn.on("data", (data) => {
     if (data?.type === "score" || data?.type === "sync") {
       score = Number(data.score) || 0;
-      scoreElement.textContent = score;
+      scoreElement.textContent = String(score).padStart(2, "0");
     }
   });
 
   conn.on("close", () => {
     setStatus("另一位玩家已离开", false);
     playerTwo.textContent = "等待玩家";
-    playerTwoState.textContent = "未连接";
-    playerTwoCard.classList.remove("active");
+    playerTwoState.classList.remove("online");
+    playerTwoCard.classList.remove("connected");
   });
 
   conn.on("error", () => setStatus("玩家连接出现问题，请刷新后重试", false));
@@ -144,16 +147,28 @@ roomInput.addEventListener("input", () => {
   lobbyMessage.textContent = "";
 });
 
-tapButton.addEventListener("click", () => {
+function registerTableInteraction(kind) {
   score += 1;
-  scoreElement.textContent = score;
-  send({ type: "score", score });
+  scoreElement.textContent = String(score).padStart(2, "0");
+  send({ type: "score", score, action: kind });
+}
+
+tradeCard.addEventListener("click", () => {
+  tradeCard.classList.toggle("selected");
+  registerTableInteraction("trade");
+});
+
+drawDeck.addEventListener("click", () => {
+  drawDeck.classList.remove("drawing");
+  void drawDeck.offsetWidth;
+  drawDeck.classList.add("drawing");
+  registerTableInteraction("draw");
 });
 
 copyButton.addEventListener("click", async () => {
   await navigator.clipboard.writeText(roomCode);
-  copyButton.textContent = "已复制";
-  window.setTimeout(() => { copyButton.textContent = "复制房间号"; }, 1500);
+  copyButton.classList.add("copied");
+  window.setTimeout(() => copyButton.classList.remove("copied"), 900);
 });
 
 leaveButton.addEventListener("click", () => window.location.reload());

@@ -9,8 +9,11 @@
 - 双方连接状态提示
 - 一个用于验证数据同步的共享计数按钮
 - 手机和桌面端响应式界面
+- 参考《Message From Aliens》的黑金外星牌桌界面
 
 项目使用 [PeerJS](https://peerjs.com/) 建立浏览器之间的点对点连接，因此静态部署到 GitHub Pages 即可运行，不需要自行维护游戏服务器。
+
+牌桌原型使用社区制作的 Xingyu 字体。该字体仅限个人非商业使用，详见 [`FONT-NOTICE.md`](FONT-NOTICE.md)。
 
 ## 本地预览
 
