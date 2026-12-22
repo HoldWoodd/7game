@@ -180,7 +180,8 @@ body.game-active {
 }
 
 .game-identity { display: flex; align-items: center; gap: 18px; }
-.alien-title { font-size: 42px; }
+.exact-glyph { display: block; width: auto; object-fit: contain; }
+.game-title-glyph { height: 52px; }
 .room-number { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; letter-spacing: .16em; }
 .room-number b { font-weight: 500; }
 .icon-control, .exit-control {
@@ -190,7 +191,8 @@ body.game-active {
 }
 .icon-control { font-size: 25px; opacity: .7; }
 .icon-control.copied { color: #fff0c6; opacity: 1; transform: scale(1.18); }
-.exit-control { font-size: 47px; }
+.exit-control { display: grid; place-items: center; }
+.exit-glyph { height: 54px; }
 .icon-control:hover, .exit-control:hover { color: #fff0c6; }
 
 .player-zone { position: relative; min-height: 0; }
@@ -205,7 +207,7 @@ body.game-active {
   gap: 12px;
 }
 .self-stamp { top: auto; bottom: 20px; }
-.player-glyph { font-size: 38px; }
+.player-glyph { width: auto; height: 52px; }
 .signal-bars { height: 22px; display: flex; align-items: end; gap: 3px; opacity: .28; }
 .signal-bars i { width: 3px; background: var(--ink); }
 .signal-bars i:nth-child(1) { height: 7px; }
@@ -310,13 +312,13 @@ body.game-active {
   .game-board { grid-template-rows: 62px minmax(140px, 1fr) minmax(200px, 1.25fr) minmax(140px, 1fr); min-height: 560px; }
   .game-bar { height: 62px; padding: 0 14px; }
   .game-identity { gap: 10px; }
-  .alien-title { font-size: 32px; }
-  .exit-control { font-size: 36px; }
+  .game-title-glyph { height: 40px; }
+  .exit-glyph { height: 42px; }
   .icon-control { display: none; }
   .room-number { font-size: 10px; }
   .player-stamp { left: 12px; top: 12px; }
   .self-stamp { top: auto; bottom: 12px; }
-  .player-glyph { font-size: 30px; }
+  .player-glyph { height: 40px; }
   .opponent-deck { right: 13px; top: 12px; width: 54px; height: 74px; }
   .hand-space { left: 20%; right: 20%; }
   .table-zone { gap: 48px; }
