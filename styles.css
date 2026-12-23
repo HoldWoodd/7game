@@ -825,3 +825,42 @@ body.game-active {
 .draw-card-symbol { top: var(--glyph-padding-y); }
 .card-value,
 .draw-card-value { top: calc(50% + var(--glyph-padding-y)); }
+
+/* Card glyphs sit slightly above and left of ordinary row text, matching the
+   source layout while keeping each glyph inside its own row cell. */
+body.game-active {
+  --card-padding-x: calc(var(--board-column) * .08);
+  --card-padding-y: max(6px, calc(var(--glyph-padding-y) * .45));
+}
+.mini-symbol,
+.mini-value,
+.opponent-played > span,
+.placement-marker i,
+.deck-face .draw-label i {
+  justify-self: start;
+  place-items: start;
+  padding-top: var(--card-padding-y);
+  padding-left: var(--card-padding-x);
+}
+.card-symbol,
+.draw-card-symbol,
+.card-value,
+.draw-card-value {
+  padding-left: var(--card-padding-x);
+  text-align: left;
+}
+.card-symbol,
+.draw-card-symbol { top: var(--card-padding-y); }
+.card-value,
+.draw-card-value { top: calc(50% + var(--card-padding-y)); }
+.turn-sigil {
+  top: 0;
+  height: 50%;
+  align-content: start;
+  padding-top: var(--glyph-padding-y);
+}
+.alien-menu-option i,
+.alien-room-id .glyph-cell {
+  place-items: start;
+  padding-left: var(--card-padding-x);
+}
