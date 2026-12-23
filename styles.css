@@ -334,6 +334,7 @@ body.game-active {
 .active-player-mark.hidden,
 .game-result.hidden,
 .rematch-control.hidden { display: none; }
+.active-player-mark[hidden] { display: none !important; }
 .signal-bars { height: 22px; display: flex; align-items: end; gap: 3px; opacity: .28; }
 .signal-bars i { width: 3px; background: var(--ink); }
 .signal-bars i:nth-child(1) { height: 7px; }

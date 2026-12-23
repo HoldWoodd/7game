@@ -308,6 +308,15 @@ function renderTurnInstructions(isOwnTurn) {
   }
 }
 
+function renderActivePlayerMark(isOwnTurn, gameIsOver = false) {
+  const showSelf = !gameIsOver && isOwnTurn;
+  const showOpponent = !gameIsOver && !isOwnTurn;
+  selfTurnMark.hidden = !showSelf;
+  opponentTurnMark.hidden = !showOpponent;
+  selfTurnMark.style.display = showSelf ? "block" : "none";
+  opponentTurnMark.style.display = showOpponent ? "block" : "none";
+}
+
 function renderGame() {
   if (!gameState) return;
   const ownCards = isHost ? gameState.playerOne : gameState.playerTwo;
@@ -331,8 +340,7 @@ function renderGame() {
   );
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
-  selfTurnMark.classList.toggle("hidden", gameState.gameOver || !isOwnTurn);
-  opponentTurnMark.classList.toggle("hidden", gameState.gameOver || isOwnTurn);
+  renderActivePlayerMark(isOwnTurn, gameState.gameOver);
   room.classList.toggle("waiting-turn", !isOwnTurn);
 
   centerSuit.textContent = displayedCenter?.symbol ?? "";
@@ -415,8 +423,7 @@ function returnToLobby() {
   leaveButton.setAttribute("aria-label", "彻底退出游戏");
   playerTwo.textContent = "等待玩家";
   playerTwoState.classList.remove("online");
-  selfTurnMark.classList.add("hidden");
-  opponentTurnMark.classList.add("hidden");
+  renderActivePlayerMark(false, true);
   turnInstruction.textContent = "";
   opponentInstruction.textContent = "";
   gameResult.textContent = "";
