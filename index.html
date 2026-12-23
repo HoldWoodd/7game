@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="7game 双人联机小游戏框架">
   <title>7game · 双人房间</title>
-  <link rel="stylesheet" href="styles.css?v=20261222-17">
+  <link rel="stylesheet" href="styles.css?v=20261222-18">
 </head>
 <body class="game-active">
   <main class="shell">
@@ -17,9 +17,9 @@
 
     <section id="lobby" class="left-console" aria-label="房间控制">
       <div class="lobby-menu">
-        <button id="create-room" class="alien-menu-option alien-word exact-text" aria-label="创建房间">󷏀󷚠</button>
+        <button id="create-room" class="alien-menu-option alien-word exact-text" aria-label="创建房间"><i>󷏀</i><i>󷚠</i></button>
         <form id="join-form" class="join-option">
-          <span class="alien-menu-option join-label alien-word exact-text" aria-label="加入房间">󷆀󷚠</span>
+          <span class="alien-menu-option join-label alien-word exact-text" aria-label="加入房间"><i>󷆀</i><i>󷚠</i></span>
           <label class="alien-code-entry" for="room-code">
             <input id="room-code" inputmode="numeric" maxlength="3" pattern="[1-7]{3}" autocomplete="off" required>
             <span id="room-code-display" class="alien-code-display alien-word exact-text" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -41,7 +41,7 @@
     <section id="room" class="room game-board" aria-labelledby="game-mark">
       <header class="game-bar">
         <div class="game-identity">
-          <span id="game-mark" class="alien-word exact-text game-title-glyph" aria-label="7game">󷀱󷉦󷗅</span>
+          <span id="game-mark" class="alien-word exact-text game-title-glyph" aria-label="7game"><i>󷀱</i><i>󷉦</i><i>󷗅</i></span>
           <span id="game-result" class="alien-word exact-text game-result hidden" aria-live="polite"></span>
         </div>
         <div class="game-actions">
@@ -108,6 +108,6 @@
 
   <footer>无需注册 · 点对点连接 · 刷新页面即可退出</footer>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="app.js?v=20261222-17"></script>
+  <script src="app.js?v=20261222-18"></script>
 </body>
 </html>

@@ -255,16 +255,27 @@ function handleHandSlotClick(index) {
 }
 
 function appendInstructionGlyphs(container, text, className = "") {
-  const span = document.createElement("span");
-  span.className = className;
-  span.textContent = text;
-  container.append(span);
+  [...text].forEach((character) => {
+    const span = document.createElement("span");
+    span.className = `instruction-glyph ${className}`.trim();
+    span.textContent = character;
+    container.append(span);
+  });
 }
 
 function renderCellNumber(element, value) {
   element.replaceChildren(...[...String(value)].map((character) => {
     const cell = document.createElement("span");
     cell.className = "number-cell";
+    cell.textContent = character;
+    return cell;
+  }));
+}
+
+function renderGlyphCells(element, value) {
+  element.replaceChildren(...[...String(value)].map((character) => {
+    const cell = document.createElement("span");
+    cell.className = "glyph-cell";
     cell.textContent = character;
     return cell;
   }));
@@ -412,7 +423,7 @@ function updateRoomCodeDisplay() {
 function showRoom(code, host) {
   roomCode = code;
   isHost = host;
-  roomTitle.textContent = displayRoomCode(code);
+  renderGlyphCells(roomTitle, displayRoomCode(code));
   playerOne.textContent = host ? "你（房主）" : "房主";
   playerTwo.textContent = host ? "等待玩家" : "你（玩家 2）";
   lobby.classList.add("room-live");

@@ -599,3 +599,191 @@ body.game-active .number-cell {
   place-items: start center;
   font-style: normal;
 }
+
+/* Final board coordinates: one header row plus eight gameplay rows. */
+.game-active .shell::before { top: calc(100vh / 9); }
+.game-board { grid-template-rows: repeat(9, minmax(0, 1fr)); }
+.game-bar {
+  grid-row: 1;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+}
+.game-identity,
+.game-actions { display: contents; }
+.game-title-glyph { grid-column: 1 / span 3; }
+.game-result { grid-column: 4; margin: 0; }
+.rematch-control { grid-column: 10; }
+.exit-control { grid-column: 12; }
+.game-title-glyph,
+.game-result,
+.rematch-control,
+.exit-control {
+  align-self: start;
+  justify-self: stretch;
+  padding-top: calc(var(--alien-cell) * .25);
+}
+.game-result,
+.rematch-control,
+.exit-control {
+  width: 100%;
+  display: grid;
+  place-items: start center;
+}
+.game-title-glyph {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.game-title-glyph i,
+.alien-menu-option i {
+  display: grid;
+  place-items: start center;
+  font-style: normal;
+}
+.opponent-zone { grid-row: 2 / span 3; }
+.table-zone { grid-row: 5 / span 2; }
+.self-zone { grid-row: 7 / span 3; }
+.opponent-hand {
+  top: 0;
+  height: calc(200% / 3);
+}
+.self-hand {
+  top: calc(100% / 3);
+  height: calc(200% / 3);
+}
+.table-card,
+.draw-pile { height: 100%; }
+.player-stamp,
+.self-stamp {
+  width: calc(100% / 6);
+  height: calc(200% / 3);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+.player-stamp { top: 0; bottom: auto; }
+.self-stamp { top: calc(100% / 3); bottom: auto; }
+.player-mark { display: contents; }
+.player-glyph { grid-column: 1; grid-row: 1; place-self: start center; }
+.active-player-mark {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  margin: 0;
+}
+.player-stamp .signal-bars {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  justify-self: start;
+  margin-top: calc(var(--alien-cell) * .25);
+}
+.turn-instruction {
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: calc(100% / 3);
+  min-height: 0;
+  display: flex;
+  align-items: start;
+  gap: 0 !important;
+}
+.opponent-instruction { top: calc(200% / 3); bottom: auto; }
+.self-zone .turn-instruction { top: 0; bottom: auto; }
+.instruction-glyph {
+  flex: 0 0 calc(100% / 12);
+  width: calc(100% / 12);
+  display: grid;
+  place-items: start center;
+}
+
+/* The left half follows the same 12 by 9 coordinate system. */
+.left-console {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+}
+.lobby-menu {
+  grid-column: 1 / -1;
+  grid-row: 2 / span 2;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+#create-room {
+  grid-column: 1 / span 2;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.join-option {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0;
+}
+.join-label {
+  grid-column: 1 / span 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.alien-code-entry {
+  grid-column: 4 / span 3;
+  width: 100%;
+  height: 100%;
+}
+.room-not-found { grid-column: 7; margin: 0; }
+.room-meta {
+  grid-column: 1 / span 5;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.room-meta-line {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 !important;
+}
+.alien-room-id {
+  grid-column: 1 / span 3;
+  grid-row: 1;
+  align-self: start;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.alien-room-id .glyph-cell { display: grid; place-items: start center; }
+.room-meta-line .status-dot {
+  grid-column: 4;
+  grid-row: 1;
+  place-self: center;
+}
+.room-meta .icon-control {
+  grid-column: 5;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  opacity: 1;
+}
+.room-meta .icon-control.copied {
+  color: var(--ink);
+  background: rgba(240, 215, 158, .2);
+  transform: none;
+}
