@@ -17,6 +17,8 @@ const roomTitle = document.querySelector("#room-title");
 const copyButton = document.querySelector("#copy-code");
 const leaveButton = document.querySelector("#leave-room");
 const rematchButton = document.querySelector("#rematch");
+const trackerButton = document.querySelector("#tracker-toggle");
+const cardTracker = document.querySelector("#card-tracker");
 const gameResult = document.querySelector("#game-result");
 const statusText = document.querySelector("#connection-status");
 const statusDot = document.querySelector("#status-dot");
@@ -53,6 +55,7 @@ let gameState = null;
 let pendingJoinCode = "";
 let pendingJoinMode = "player";
 let joinAttemptTimer = null;
+let trackerOpen = false;
 
 function makeDeck() {
   return CARD_SYMBOLS.flatMap((symbol, symbolIndex) =>
@@ -79,6 +82,7 @@ function initializeGame() {
     playerTwo: deck.splice(0, 9),
     center: deck.shift(),
     centerOwner: null,
+    discardPile: [],
     deck,
     currentPlayer: Math.random() < 0.5 ? "playerOne" : "playerTwo",
     phase: "choose-source",
@@ -247,6 +251,10 @@ function handleHandSlotClick(index) {
         reveals.push({ index: revealedIndex, type: "card", card: context.card });
       }
     }
+    if (gameState.center) {
+      if (!Array.isArray(gameState.discardPile)) gameState.discardPile = [];
+      gameState.discardPile.push(gameState.center);
+    }
     gameState.center = playedCard;
     gameState.centerOwner = actor;
     gameState.revealsByPlayer[actor] = reveals;
@@ -291,6 +299,51 @@ function renderCellNumber(element, value) {
 function renderDeckCount(element, count) {
   const [tens, ones] = count.toString(7).padStart(2, "0");
   renderCellNumber(element, `${DECK_TENS_GLYPHS[tens] ?? tens}${ones}`);
+}
+
+function renderCardTracker() {
+  const viewedPlayerKey = gameState ? getViewedPlayerKey() : null;
+  const heldIds = new Set(gameState && viewedPlayerKey
+    ? gameState[viewedPlayerKey].map((card) => card.id)
+    : []);
+  if (gameState?.selected && gameState.currentPlayer === viewedPlayerKey) {
+    heldIds.add(gameState.selected.id);
+  }
+  const discardedIds = new Set((gameState?.discardPile ?? []).map((card) => card.id));
+  if (gameState?.center) discardedIds.add(gameState.center.id);
+
+  const cells = [document.createElement("span")];
+  CARD_SYMBOLS.forEach((symbol) => {
+    const cell = document.createElement("span");
+    cell.className = "tracker-cell tracker-header";
+    cell.textContent = symbol;
+    cells.push(cell);
+  });
+  CARD_VALUES.forEach((value, valueIndex) => {
+    const rowHeader = document.createElement("span");
+    rowHeader.className = "tracker-cell tracker-header";
+    rowHeader.textContent = value;
+    cells.push(rowHeader);
+    CARD_SYMBOLS.forEach((symbol, symbolIndex) => {
+      const cardId = `${symbolIndex}-${valueIndex}`;
+      const cell = document.createElement("span");
+      cell.className = "tracker-cell tracker-status";
+      cell.textContent = heldIds.has(cardId)
+        ? "󷅤"
+        : (discardedIds.has(cardId) ? "󷅋" : "󷅊");
+      cells.push(cell);
+    });
+  });
+  cardTracker.replaceChildren(...cells);
+}
+
+function setTrackerOpen(open) {
+  trackerOpen = open;
+  lobby.classList.toggle("tracker-open", open);
+  cardTracker.classList.toggle("hidden", !open);
+  trackerButton.classList.toggle("active", open);
+  trackerButton.setAttribute("aria-pressed", String(open));
+  if (open) renderCardTracker();
 }
 
 function renderGlyphCells(element, value) {
@@ -433,6 +486,7 @@ function renderGame() {
   rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
   rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
   renderDeckCount(scoreElement, gameState.deck.length);
+  if (trackerOpen) renderCardTracker();
 }
 
 function detectSyncedWinner() {
@@ -490,6 +544,7 @@ function showRoom(code, host, spectator = false) {
 
 function returnToLobby() {
   cancelPendingJoin();
+  setTrackerOpen(false);
   gameState = null;
   roomCode = "";
   isHost = false;
@@ -809,6 +864,8 @@ rematchButton.addEventListener("click", () => {
   if (!maybeRestartGame()) publishGameState();
 });
 
+trackerButton.addEventListener("click", () => setTrackerOpen(!trackerOpen));
+
 leaveButton.addEventListener("click", () => {
   if (lobby.classList.contains("room-live")) {
     returnToLobby();
@@ -824,6 +881,7 @@ window.addEventListener("beforeunload", () => peer?.destroy());
 renderHand(selfHand, [], false, false);
 renderHand(opponentHand, [], true, false);
 renderDeckCount(scoreElement, 30);
+renderCardTracker();
 
 if (typeof Peer === "undefined") {
   showError("联机组件加载失败，请检查网络后刷新页面。");
