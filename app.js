@@ -12,6 +12,8 @@ const lobbyMessage = document.querySelector("#lobby-message");
 const roomTitle = document.querySelector("#room-title");
 const copyButton = document.querySelector("#copy-code");
 const leaveButton = document.querySelector("#leave-room");
+const rematchButton = document.querySelector("#rematch");
+const gameResult = document.querySelector("#game-result");
 const statusText = document.querySelector("#connection-status");
 const statusDot = document.querySelector("#status-dot");
 const playerOne = document.querySelector("#player-one");
@@ -75,8 +77,43 @@ function initializeGame() {
     turnContext: null,
     lastAction: null,
     revealsByPlayer: { playerOne: [], playerTwo: [] },
+    gameOver: false,
+    winner: null,
+    rematchReady: { playerOne: false, playerTwo: false },
   };
   renderGame();
+}
+
+function isWinningHand(hand) {
+  if (hand.length !== 9) return false;
+  const sets = [];
+  for (let first = 0; first < 7; first += 1) {
+    for (let second = first + 1; second < 8; second += 1) {
+      for (let third = second + 1; third < 9; third += 1) {
+        const cards = [hand[first], hand[second], hand[third]];
+        const sameSymbol = cards.every((card) => card.symbol === cards[0].symbol);
+        const sameValue = cards.every((card) => card.value === cards[0].value);
+        const values = cards.map((card) => CARD_VALUES.indexOf(card.value)).sort((a, b) => a - b);
+        const consecutive = values[1] === values[0] + 1 && values[2] === values[1] + 1;
+        if (sameSymbol || sameValue || consecutive) sets.push([first, second, third]);
+      }
+    }
+  }
+  if (new Set(sets.flat()).size !== 9) return false;
+  const connected = new Set([0]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    sets.forEach((set) => {
+      if (!set.some((index) => connected.has(index))) return;
+      set.forEach((index) => {
+        if (connected.has(index)) return;
+        connected.add(index);
+        changed = true;
+      });
+    });
+  }
+  return connected.size === 9;
 }
 
 function createMiniCard(card, hidden) {
@@ -146,6 +183,18 @@ function publishGameState() {
   send({ type: "game-state", state: gameState });
 }
 
+function maybeRestartGame() {
+  if (
+    !isHost
+    || !gameState?.gameOver
+    || !gameState.rematchReady?.playerOne
+    || !gameState.rematchReady?.playerTwo
+  ) return false;
+  initializeGame();
+  send({ type: "game-state", state: gameState });
+  return true;
+}
+
 function handleHandSlotClick(index) {
   if (!gameState || gameState.currentPlayer !== getOwnPlayerKey()) return;
   const hand = gameState[getOwnPlayerKey()];
@@ -183,6 +232,13 @@ function handleHandSlotClick(index) {
     gameState.revealsByPlayer[actor] = reveals;
     gameState.lastAction = { player: actor, card: playedCard, promptVisible: true };
     gameState.turnContext = null;
+    if (isWinningHand(hand)) {
+      gameState.gameOver = true;
+      gameState.winner = actor;
+      gameState.rematchReady = { playerOne: false, playerTwo: false };
+      publishGameState();
+      return;
+    }
     gameState.phase = "choose-source";
     gameState.currentPlayer = getOtherPlayerKey();
     publishGameState();
@@ -247,24 +303,26 @@ function renderGame() {
   const ownCards = isHost ? gameState.playerOne : gameState.playerTwo;
   const otherCards = isHost ? gameState.playerTwo : gameState.playerOne;
   const isOwnTurn = gameState.currentPlayer === getOwnPlayerKey();
+  const didWin = gameState.gameOver && gameState.winner === getOwnPlayerKey();
+  const didLose = gameState.gameOver && gameState.winner === getOtherPlayerKey();
   const centerIsVisible = Boolean(gameState.lastAction) || isOwnTurn;
   const displayedCenter = centerIsVisible ? gameState.center : null;
   const displayedDraw = isOwnTurn && gameState.selectedSource === "deck"
     ? gameState.selected
     : null;
 
-  renderHand(selfHand, ownCards, false, isOwnTurn && ["place", "discard"].includes(gameState.phase));
+  renderHand(selfHand, ownCards, false, !gameState.gameOver && isOwnTurn && ["place", "discard"].includes(gameState.phase));
   renderHand(
     opponentHand,
     otherCards,
-    true,
+    !didLose,
     false,
-    gameState.revealsByPlayer?.[getOtherPlayerKey()] ?? [],
+    didLose ? [] : (gameState.revealsByPlayer?.[getOtherPlayerKey()] ?? []),
   );
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
-  selfTurnMark.classList.toggle("hidden", !isOwnTurn);
-  opponentTurnMark.classList.toggle("hidden", isOwnTurn);
+  selfTurnMark.classList.toggle("hidden", gameState.gameOver || !isOwnTurn);
+  opponentTurnMark.classList.toggle("hidden", gameState.gameOver || isOwnTurn);
   room.classList.toggle("waiting-turn", !isOwnTurn);
 
   centerSuit.textContent = displayedCenter?.symbol ?? "";
@@ -274,9 +332,21 @@ function renderGame() {
   drawDeck.classList.toggle("showing-card", Boolean(displayedDraw));
   tradeCard.classList.toggle("locked-source", gameState.selectedSource === "center");
   drawDeck.classList.toggle("locked-source", gameState.selectedSource === "deck");
-  tradeCard.disabled = !isOwnTurn || gameState.phase !== "choose-source" || !gameState.center;
-  drawDeck.disabled = !isOwnTurn || gameState.phase !== "choose-source" || gameState.deck.length === 0;
-  renderTurnInstructions(isOwnTurn);
+  tradeCard.disabled = gameState.gameOver || !isOwnTurn || gameState.phase !== "choose-source" || !gameState.center;
+  drawDeck.disabled = gameState.gameOver || !isOwnTurn || gameState.phase !== "choose-source" || gameState.deck.length === 0;
+  if (gameState.gameOver) {
+    turnInstruction.replaceChildren();
+    opponentInstruction.replaceChildren();
+  } else {
+    renderTurnInstructions(isOwnTurn);
+  }
+  gameResult.textContent = didWin ? "󷚱" : (didLose ? "󷚲" : "");
+  gameResult.classList.toggle("hidden", !gameState.gameOver);
+  rematchButton.classList.toggle("hidden", !gameState.gameOver);
+  const ownReady = Boolean(gameState.rematchReady?.[getOwnPlayerKey()]);
+  const otherReady = Boolean(gameState.rematchReady?.[getOtherPlayerKey()]);
+  rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
+  rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
   scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
 }
 
@@ -329,6 +399,10 @@ function returnToLobby() {
   opponentTurnMark.classList.add("hidden");
   turnInstruction.textContent = "";
   opponentInstruction.textContent = "";
+  gameResult.textContent = "";
+  gameResult.classList.add("hidden");
+  rematchButton.classList.add("hidden");
+  rematchButton.classList.remove("awaiting-opponent", "opponent-ready");
   renderHand(selfHand, [], false, false);
   renderHand(opponentHand, [], true, false);
   tradeCard.disabled = true;
@@ -393,7 +467,7 @@ function wireConnection(conn) {
   conn.on("data", (data) => {
     if (data?.type === "game-state" && data.state) {
       gameState = data.state;
-      renderGame();
+      if (!maybeRestartGame()) renderGame();
     }
   });
 
@@ -539,6 +613,12 @@ copyButton.addEventListener("click", async () => {
   await navigator.clipboard.writeText(roomCode);
   copyButton.classList.add("copied");
   window.setTimeout(() => copyButton.classList.remove("copied"), 900);
+});
+
+rematchButton.addEventListener("click", () => {
+  if (!gameState?.gameOver || gameState.rematchReady?.[getOwnPlayerKey()]) return;
+  gameState.rematchReady[getOwnPlayerKey()] = true;
+  if (!maybeRestartGame()) publishGameState();
 });
 
 leaveButton.addEventListener("click", () => {

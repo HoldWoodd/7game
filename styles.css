@@ -267,6 +267,8 @@ body.game-active {
 .exact-glyph { display: block; width: auto; object-fit: contain; }
 .exact-text { font-variation-settings: "wght" 390; }
 .game-title-glyph { display: block; font-size: 64px; }
+.game-result { display: block; margin-left: 18px; font-size: 58px; }
+.game-actions { display: flex; align-items: center; gap: 28px; }
 .room-number { display: flex; align-items: center; gap: 8px; color: var(--ink-soft); font-size: 13px; letter-spacing: .16em; }
 .room-number b { font-weight: 500; }
 .icon-control, .exit-control {
@@ -278,6 +280,16 @@ body.game-active {
 .icon-control.copied { color: #fff0c6; opacity: 1; transform: scale(1.18); }
 .exit-control { display: grid; place-items: center; }
 .exit-glyph { font-size: 74px; }
+.rematch-control {
+  padding: 6px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 62px;
+  line-height: 1;
+}
+.rematch-control.awaiting-opponent { opacity: .45; }
+.rematch-control.opponent-ready { animation: rematch-flash .72s steps(2, end) infinite; }
+@keyframes rematch-flash { 50% { opacity: .18; } }
 .icon-control:hover, .exit-control:hover { color: #fff0c6; }
 
 .player-zone { position: relative; min-height: 0; }
@@ -319,6 +331,9 @@ body.game-active {
   font-size: 34px;
   line-height: 1;
 }
+.active-player-mark.hidden,
+.game-result.hidden,
+.rematch-control.hidden { display: none; }
 .signal-bars { height: 22px; display: flex; align-items: end; gap: 3px; opacity: .28; }
 .signal-bars i { width: 3px; background: var(--ink); }
 .signal-bars i:nth-child(1) { height: 7px; }
