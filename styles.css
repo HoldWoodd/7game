@@ -647,11 +647,13 @@ body.game-active .number-cell {
 .self-zone { grid-row: 7 / span 3; }
 .opponent-hand {
   top: 0;
-  height: calc(200% / 3);
+  bottom: calc(100% / 3);
+  height: auto;
 }
 .self-hand {
   top: calc(100% / 3);
-  height: calc(200% / 3);
+  bottom: 0;
+  height: auto;
 }
 .table-card,
 .draw-pile { height: 100%; }
