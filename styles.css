@@ -876,3 +876,9 @@ body.game-active {
   max-width: calc(var(--board-column) * 2);
   grid-template-columns: repeat(2, var(--board-column));
 }
+.alien-code-entry {
+  justify-self: start;
+  width: calc(var(--board-column) * 3);
+  min-width: calc(var(--board-column) * 3);
+  max-width: calc(var(--board-column) * 3);
+}
