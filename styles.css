@@ -868,3 +868,11 @@ body.game-active {
   place-items: start center;
   padding-left: 0;
 }
+#create-room,
+.join-label {
+  justify-self: start;
+  width: calc(var(--board-column) * 2);
+  min-width: calc(var(--board-column) * 2);
+  max-width: calc(var(--board-column) * 2);
+  grid-template-columns: repeat(2, var(--board-column));
+}
