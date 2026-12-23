@@ -620,8 +620,8 @@ body.game-active .number-cell {
 .game-title-glyph { grid-column: 1 / span 3; }
 .game-result { grid-column: 5; margin: 0; }
 .rematch-control { grid-column: 10; }
-.exit-control { grid-column: 11; }
-.tracker-control { grid-column: 12; }
+.tracker-control { grid-column: 11; }
+.exit-control { grid-column: 12; }
 .game-title-glyph,
 .game-result,
 .rematch-control,
