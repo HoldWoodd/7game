@@ -77,12 +77,19 @@ function shuffle(cards) {
 
 function initializeGame() {
   const deck = shuffle(makeDeck());
+  const playerOne = deck.splice(0, 9);
+  const playerTwo = deck.splice(0, 9);
+  const center = deck.shift();
   gameState = {
-    playerOne: deck.splice(0, 9),
-    playerTwo: deck.splice(0, 9),
-    center: deck.shift(),
+    playerOne,
+    playerTwo,
+    center,
     centerOwner: null,
     discardPile: [],
+    seenByPlayer: {
+      playerOne: [...playerOne.map((card) => card.id), center.id],
+      playerTwo: [...playerTwo.map((card) => card.id), center.id],
+    },
     deck,
     currentPlayer: Math.random() < 0.5 ? "playerOne" : "playerTwo",
     phase: "choose-source",
@@ -96,6 +103,20 @@ function initializeGame() {
     rematchReady: { playerOne: false, playerTwo: false },
   };
   renderGame();
+}
+
+function recordSeenCards(playerKeys, cards) {
+  if (!gameState.seenByPlayer) {
+    gameState.seenByPlayer = {
+      playerOne: gameState.playerOne.map((card) => card.id),
+      playerTwo: gameState.playerTwo.map((card) => card.id),
+    };
+  }
+  playerKeys.forEach((playerKey) => {
+    const seen = new Set(gameState.seenByPlayer[playerKey] ?? []);
+    cards.filter(Boolean).forEach((card) => seen.add(card.id));
+    gameState.seenByPlayer[playerKey] = [...seen];
+  });
 }
 
 function isWinningHand(hand) {
@@ -255,6 +276,7 @@ function handleHandSlotClick(index) {
       if (!Array.isArray(gameState.discardPile)) gameState.discardPile = [];
       gameState.discardPile.push(gameState.center);
     }
+    recordSeenCards(["playerOne", "playerTwo"], [playedCard]);
     gameState.center = playedCard;
     gameState.centerOwner = actor;
     gameState.revealsByPlayer[actor] = reveals;
@@ -303,14 +325,20 @@ function renderDeckCount(element, count) {
 
 function renderCardTracker() {
   const viewedPlayerKey = gameState ? getViewedPlayerKey() : null;
-  const heldIds = new Set(gameState && viewedPlayerKey
-    ? gameState[viewedPlayerKey].map((card) => card.id)
-    : []);
-  if (gameState?.selected && gameState.currentPlayer === viewedPlayerKey) {
-    heldIds.add(gameState.selected.id);
+  const seenIds = new Set();
+  if (gameState && viewedPlayerKey) {
+    (gameState.seenByPlayer?.[viewedPlayerKey] ?? []).forEach((id) => seenIds.add(id));
+    gameState[viewedPlayerKey].forEach((card) => seenIds.add(card.id));
+    if (isSpectator) {
+      gameState.playerTwo.forEach((card) => seenIds.add(card.id));
+      (gameState.seenByPlayer?.playerTwo ?? []).forEach((id) => seenIds.add(id));
+    }
+    if (gameState.selected && (isSpectator || gameState.currentPlayer === viewedPlayerKey)) {
+      seenIds.add(gameState.selected.id);
+    }
+    (gameState.discardPile ?? []).forEach((card) => seenIds.add(card.id));
+    if (gameState.center) seenIds.add(gameState.center.id);
   }
-  const discardedIds = new Set((gameState?.discardPile ?? []).map((card) => card.id));
-  const centerCardId = gameState?.center?.id ?? null;
 
   const cells = [document.createElement("span")];
   CARD_SYMBOLS.forEach((symbol) => {
@@ -328,9 +356,7 @@ function renderCardTracker() {
       const cardId = `${symbolIndex}-${valueIndex}`;
       const cell = document.createElement("span");
       cell.className = "tracker-cell tracker-status";
-      if (heldIds.has(cardId) || cardId === centerCardId) {
-        cell.textContent = "󷅋";
-      } else if (discardedIds.has(cardId)) {
+      if (seenIds.has(cardId)) {
         cell.textContent = "󷅋";
         cell.classList.add("discarded");
       } else {
@@ -819,6 +845,7 @@ tradeCard.addEventListener("click", () => {
   ) return;
   if (gameState.lastAction) gameState.lastAction.promptVisible = false;
   gameState.selected = gameState.center;
+  recordSeenCards([getOwnPlayerKey()], [gameState.selected]);
   gameState.turnContext = {
     source: "center",
     sourceOwner: gameState.centerOwner,
@@ -842,6 +869,7 @@ drawDeck.addEventListener("click", () => {
   ) return;
   if (gameState.lastAction) gameState.lastAction.promptVisible = false;
   gameState.selected = gameState.deck.shift();
+  recordSeenCards([getOwnPlayerKey()], [gameState.selected]);
   gameState.turnContext = {
     source: "deck",
     sourceOwner: null,
