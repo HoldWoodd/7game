@@ -678,6 +678,13 @@ body.game-active .number-cell {
   justify-self: center;
   margin: 0;
 }
+.player-result-mark {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  justify-self: center;
+  margin: 0;
+}
 .player-stamp .signal-bars {
   grid-column: 2;
   grid-row: 1;
@@ -822,7 +829,8 @@ body.game-active {
 .alien-room-id .glyph-cell,
 .instruction-glyph,
 .player-glyph,
-.active-player-mark { padding-top: var(--glyph-padding-y); }
+.active-player-mark,
+.player-result-mark { padding-top: var(--glyph-padding-y); }
 .game-title-glyph i { padding-top: 0; }
 .room-meta .icon-control { display: grid; place-items: center; }
 .card-face,

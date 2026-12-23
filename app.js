@@ -25,6 +25,8 @@ const playerTwo = document.querySelector("#player-two");
 const playerTwoState = document.querySelector("#player-two-state");
 const selfTurnMark = document.querySelector("#self-turn-mark");
 const opponentTurnMark = document.querySelector("#opponent-turn-mark");
+const selfResultMark = document.querySelector("#self-result-mark");
+const opponentResultMark = document.querySelector("#opponent-result-mark");
 const tradeCard = document.querySelector("#trade-card");
 const drawDeck = document.querySelector("#draw-deck");
 const scoreElement = document.querySelector("#score");
@@ -329,12 +331,12 @@ function renderPhaseInstruction(container, active, playerKey) {
   }
 }
 
-function renderTurnInstructions(isOwnTurn) {
-  renderPhaseInstruction(turnInstruction, isOwnTurn, getOwnPlayerKey());
+function renderTurnInstructions(isOwnTurn, ownPlayerKey, otherPlayerKey) {
+  renderPhaseInstruction(turnInstruction, isOwnTurn, ownPlayerKey);
   opponentInstruction.replaceChildren();
   if (
     isOwnTurn
-    && gameState.lastAction?.player === getOtherPlayerKey()
+    && gameState.lastAction?.player === otherPlayerKey
     && gameState.lastAction.promptVisible
   ) {
     appendInstructionGlyphs(
@@ -349,6 +351,18 @@ function renderTurnInstructions(isOwnTurn) {
       "instruction-card",
     );
   }
+}
+
+function renderSpectatorResults() {
+  const showResults = isSpectator && gameState.gameOver;
+  selfResultMark.textContent = showResults
+    ? (gameState.winner === "playerOne" ? "󷚱" : "󷚲")
+    : "";
+  opponentResultMark.textContent = showResults
+    ? (gameState.winner === "playerTwo" ? "󷚱" : "󷚲")
+    : "";
+  selfResultMark.classList.toggle("hidden", !showResults);
+  opponentResultMark.classList.toggle("hidden", !showResults);
 }
 
 function renderActivePlayerMark(isOwnTurn, gameIsOver = false) {
@@ -393,6 +407,7 @@ function renderGame() {
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
   renderActivePlayerMark(isOwnTurn, gameState.gameOver);
+  renderSpectatorResults();
   room.classList.toggle("waiting-turn", !isOwnTurn);
 
   centerSuit.textContent = displayedCenter?.symbol ?? "";
@@ -404,11 +419,11 @@ function renderGame() {
   drawDeck.classList.toggle("locked-source", gameState.selectedSource === "deck");
   tradeCard.disabled = isSpectator || gameState.gameOver || !canAct || gameState.phase !== "choose-source" || !gameState.center;
   drawDeck.disabled = isSpectator || gameState.gameOver || !canAct || gameState.phase !== "choose-source" || gameState.deck.length === 0;
-  if (gameState.gameOver || isSpectator) {
+  if (gameState.gameOver) {
     turnInstruction.replaceChildren();
     opponentInstruction.replaceChildren();
   } else {
-    renderTurnInstructions(isOwnTurn);
+    renderTurnInstructions(isOwnTurn, viewedPlayerKey, viewedOtherKey);
   }
   gameResult.textContent = didWin ? "󷚱" : (didLose ? "󷚲" : "");
   gameResult.classList.toggle("hidden", !gameState.gameOver || isSpectator);
@@ -498,6 +513,10 @@ function returnToLobby() {
   opponentInstruction.textContent = "";
   gameResult.textContent = "";
   gameResult.classList.add("hidden");
+  selfResultMark.textContent = "";
+  opponentResultMark.textContent = "";
+  selfResultMark.classList.add("hidden");
+  opponentResultMark.classList.add("hidden");
   rematchButton.classList.add("hidden");
   rematchButton.classList.remove("awaiting-opponent", "opponent-ready");
   renderHand(selfHand, [], false, false);
