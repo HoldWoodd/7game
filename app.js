@@ -441,6 +441,11 @@ function returnToLobby() {
   gameState = null;
   roomCode = "";
   isHost = false;
+  createButton.disabled = false;
+  roomInput.value = "";
+  updateRoomCodeDisplay();
+  setRoomNotFound(false);
+  lobbyMessage.textContent = "";
   lobby.classList.remove("room-live");
   roomMeta.classList.add("hidden");
   leaveButton.textContent = "󷑢";
@@ -456,6 +461,7 @@ function returnToLobby() {
   rematchButton.classList.remove("awaiting-opponent", "opponent-ready");
   renderHand(selfHand, [], false, false);
   renderHand(opponentHand, [], true, false);
+  renderCellNumber(scoreElement, (30).toString(7));
   tradeCard.disabled = true;
   drawDeck.disabled = true;
 }
