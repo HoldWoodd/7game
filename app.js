@@ -87,17 +87,16 @@ function initializeGame() {
 function isWinningHand(hand) {
   if (hand.length !== 9) return false;
   const sets = [];
-  for (let first = 0; first < 7; first += 1) {
-    for (let second = first + 1; second < 8; second += 1) {
-      for (let third = second + 1; third < 9; third += 1) {
-        const cards = [hand[first], hand[second], hand[third]];
-        const sameSymbol = cards.every((card) => card.symbol === cards[0].symbol);
-        const sameValue = cards.every((card) => card.value === cards[0].value);
-        const values = cards.map((card) => CARD_VALUES.indexOf(card.value)).sort((a, b) => a - b);
-        const consecutive = values[1] === values[0] + 1 && values[2] === values[1] + 1;
-        if (sameSymbol || sameValue || consecutive) sets.push([first, second, third]);
-      }
-    }
+  for (let first = 0; first <= hand.length - 3; first += 1) {
+    const indexes = [first, first + 1, first + 2];
+    const cards = indexes.map((index) => hand[index]);
+    const sameSymbol = cards.every((card) => card.symbol === cards[0].symbol);
+    const sameValue = cards.every((card) => card.value === cards[0].value);
+    const values = cards.map((card) => CARD_VALUES.indexOf(card.value));
+    const firstStep = values[1] - values[0];
+    const secondStep = values[2] - values[1];
+    const consecutive = Math.abs(firstStep) === 1 && secondStep === firstStep;
+    if (sameSymbol || sameValue || consecutive) sets.push(indexes);
   }
   if (new Set(sets.flat()).size !== 9) return false;
   const connected = new Set([0]);
