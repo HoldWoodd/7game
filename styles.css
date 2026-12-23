@@ -898,3 +898,41 @@ body.game-active {
   font-style: normal;
 }
 .left-footer-line .footer-space { padding: 0; }
+
+/* Phone layout: use the available landscape viewport. In portrait, rotate the
+   complete interface instead of squeezing the 12-column board horizontally. */
+@media (hover: none) and (pointer: coarse) {
+  body.game-active {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    min-height: 0;
+    --board-column: calc(100dvw / 12);
+    --board-row: calc(100dvh / 9);
+    --alien-cell: min(var(--board-column), calc(var(--board-row) * .68));
+    --glyph-padding-y: calc((var(--board-row) - var(--alien-cell)) / 2);
+  }
+  .game-active .shell,
+  .game-board {
+    min-height: 0;
+    height: 100dvh;
+  }
+  .game-bar { height: auto; }
+}
+
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  body.game-active {
+    width: 100dvh;
+    height: 100dvw;
+    --board-column: calc(100dvh / 12);
+    --board-row: calc(100dvw / 9);
+  }
+  .game-active .shell {
+    width: 100dvh;
+    height: 100dvw;
+    transform: rotate(90deg) translateY(-100%);
+    transform-origin: top left;
+  }
+  .game-active .shell::before { top: var(--board-row); }
+  .game-board { height: 100%; }
+}
