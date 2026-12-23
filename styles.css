@@ -548,15 +548,19 @@ body.game-active .number-cell {
   height: 100%;
 }
 .table-zone {
-  gap: calc(100% / 12);
-  padding-left: calc(100% / 6);
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0;
+  padding-left: 0;
 }
 .table-card,
 .draw-pile {
-  flex: 0 0 calc(100% / 12);
-  width: calc(100% / 12);
+  width: 100%;
   height: calc(200% / 3);
+  align-self: center;
 }
+.trade-card { grid-column: 3; }
+.draw-pile { grid-column: 5; }
 .card-face,
 .opponent-played {
   align-items: start;
@@ -569,7 +573,29 @@ body.game-active .number-cell {
 .card-value,
 .draw-card-value { top: 51%; bottom: auto; }
 .deck-face .draw-label {
-  inset: 7% 0 auto;
-  height: 50%;
-  justify-content: flex-start;
+  inset: 0;
+  height: 100%;
+  padding-top: 7%;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  align-items: start;
+  justify-content: stretch;
+}
+.deck-face .draw-label i {
+  display: grid;
+  width: 100%;
+  place-items: start center;
+}
+.placement-marker {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  padding-top: 7%;
+  place-items: start stretch;
+  line-height: 1;
+}
+.placement-marker i {
+  display: grid;
+  width: 100%;
+  place-items: start center;
+  font-style: normal;
 }

@@ -162,7 +162,11 @@ function renderHand(container, cards, hidden, interactive, reveals = []) {
     ) {
       const marker = document.createElement("span");
       marker.className = "placement-marker alien-word exact-text";
-      marker.innerHTML = "󷆀<br>󷋧";
+      const upperGlyph = document.createElement("i");
+      const lowerGlyph = document.createElement("i");
+      upperGlyph.textContent = "󷆀";
+      lowerGlyph.textContent = "󷋧";
+      marker.append(upperGlyph, lowerGlyph);
       slot.append(marker);
     }
     container.append(slot);
@@ -374,7 +378,7 @@ function renderGame() {
   const otherReady = Boolean(gameState.rematchReady?.[getOtherPlayerKey()]);
   rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
   rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
-  renderCellNumber(scoreElement, String(gameState.deck.length).padStart(2, "0"));
+  renderCellNumber(scoreElement, gameState.deck.length.toString(7).padStart(2, "0"));
 }
 
 function detectSyncedWinner() {
@@ -673,7 +677,7 @@ window.addEventListener("beforeunload", () => peer?.destroy());
 
 renderHand(selfHand, [], false, false);
 renderHand(opponentHand, [], true, false);
-renderCellNumber(scoreElement, "30");
+renderCellNumber(scoreElement, (30).toString(7));
 
 if (typeof Peer === "undefined") {
   showError("联机组件加载失败，请检查网络后刷新页面。");
