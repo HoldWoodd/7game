@@ -497,3 +497,31 @@ body.game-active {
   .turn-sigil { left: auto; right: 8px; min-width: 88px; gap: 7px; }
   .remaining-line .alien-word, .alien-number { font-size: 26px; }
 }
+
+/* Every visible character uses the same em-square. The drawn strokes may be
+   smaller inside it, but their virtual cells and explicit spaces stay equal. */
+body.game-active { --alien-cell: clamp(38px, 2.35vw, 52px); }
+body.game-active .alien-word,
+body.game-active .alien-number {
+  font-size: var(--alien-cell) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  word-spacing: .7em !important;
+}
+body.game-active .game-identity,
+body.game-active .game-actions,
+body.game-active .join-option,
+body.game-active .room-meta-line,
+body.game-active .turn-instruction {
+  gap: var(--alien-cell);
+}
+body.game-active .game-result,
+body.game-active .instruction-tail { margin-left: 0; }
+body.game-active .remaining-line { gap: 0; }
+body.game-active .alien-number { display: inline-flex; }
+body.game-active .number-cell {
+  display: inline-grid;
+  place-items: center;
+  width: var(--alien-cell);
+  height: var(--alien-cell);
+}

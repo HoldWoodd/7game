@@ -257,6 +257,15 @@ function appendInstructionGlyphs(container, text, className = "") {
   container.append(span);
 }
 
+function renderCellNumber(element, value) {
+  element.replaceChildren(...[...String(value)].map((character) => {
+    const cell = document.createElement("span");
+    cell.className = "number-cell";
+    cell.textContent = character;
+    return cell;
+  }));
+}
+
 function renderPhaseInstruction(container, active, playerKey) {
   container.replaceChildren();
 
@@ -365,7 +374,7 @@ function renderGame() {
   const otherReady = Boolean(gameState.rematchReady?.[getOtherPlayerKey()]);
   rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
   rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
-  scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
+  renderCellNumber(scoreElement, String(gameState.deck.length).padStart(2, "0"));
 }
 
 function detectSyncedWinner() {
@@ -664,6 +673,7 @@ window.addEventListener("beforeunload", () => peer?.destroy());
 
 renderHand(selfHand, [], false, false);
 renderHand(opponentHand, [], true, false);
+renderCellNumber(scoreElement, "30");
 
 if (typeof Peer === "undefined") {
   showError("联机组件加载失败，请检查网络后刷新页面。");
