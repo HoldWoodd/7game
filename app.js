@@ -4,9 +4,13 @@ const lobby = document.querySelector("#lobby");
 const room = document.querySelector("#room");
 const createButton = document.querySelector("#create-room");
 const joinForm = document.querySelector("#join-form");
+const spectateForm = document.querySelector("#spectate-form");
 const roomInput = document.querySelector("#room-code");
 const roomCodeDisplay = document.querySelector("#room-code-display");
 const roomNotFound = document.querySelector("#room-not-found");
+const spectatorInput = document.querySelector("#spectator-code");
+const spectatorCodeDisplay = document.querySelector("#spectator-code-display");
+const spectatorRoomNotFound = document.querySelector("#spectator-room-not-found");
 const roomMeta = document.querySelector("#room-meta");
 const lobbyMessage = document.querySelector("#lobby-message");
 const roomTitle = document.querySelector("#room-title");
@@ -39,10 +43,13 @@ const DECK_TENS_GLYPHS = { 1: "󷀱", 2: "󷀲", 3: "󷀳", 4: "󷀴" };
 
 let peer = null;
 let connection = null;
+const spectatorConnections = new Set();
 let roomCode = "";
 let isHost = false;
+let isSpectator = false;
 let gameState = null;
 let pendingJoinCode = "";
+let pendingJoinMode = "player";
 let joinAttemptTimer = null;
 
 function makeDeck() {
@@ -175,11 +182,17 @@ function renderHand(container, cards, hidden, interactive, reveals = []) {
 }
 
 function getOwnPlayerKey() {
+  if (isSpectator) return null;
   return isHost ? "playerOne" : "playerTwo";
 }
 
 function getOtherPlayerKey() {
+  if (isSpectator) return null;
   return isHost ? "playerTwo" : "playerOne";
+}
+
+function getViewedPlayerKey() {
+  return isSpectator ? "playerOne" : getOwnPlayerKey();
 }
 
 function publishGameState() {
@@ -349,24 +362,33 @@ function renderActivePlayerMark(isOwnTurn, gameIsOver = false) {
 
 function renderGame() {
   if (!gameState) return;
-  const ownCards = isHost ? gameState.playerOne : gameState.playerTwo;
-  const otherCards = isHost ? gameState.playerTwo : gameState.playerOne;
-  const isOwnTurn = gameState.currentPlayer === getOwnPlayerKey();
-  const didWin = gameState.gameOver && gameState.winner === getOwnPlayerKey();
-  const didLose = gameState.gameOver && gameState.winner === getOtherPlayerKey();
-  const centerIsVisible = Boolean(gameState.lastAction) || isOwnTurn;
+  const viewedPlayerKey = getViewedPlayerKey();
+  const viewedOtherKey = viewedPlayerKey === "playerOne" ? "playerTwo" : "playerOne";
+  const ownCards = gameState[viewedPlayerKey];
+  const otherCards = gameState[viewedOtherKey];
+  const isOwnTurn = gameState.currentPlayer === viewedPlayerKey;
+  const canAct = !isSpectator && isOwnTurn;
+  const didWin = !isSpectator && gameState.gameOver && gameState.winner === viewedPlayerKey;
+  const didLose = !isSpectator && gameState.gameOver && gameState.winner === viewedOtherKey;
+  const centerIsVisible = Boolean(gameState.lastAction) || canAct || isSpectator;
   const displayedCenter = centerIsVisible ? gameState.center : null;
-  const displayedDraw = isOwnTurn && gameState.selectedSource === "deck"
+  const displayedDraw = canAct && gameState.selectedSource === "deck"
     ? gameState.selected
     : null;
 
-  renderHand(selfHand, ownCards, false, !gameState.gameOver && isOwnTurn && ["place", "discard"].includes(gameState.phase));
+  renderHand(
+    selfHand,
+    ownCards,
+    isSpectator && !gameState.gameOver,
+    !gameState.gameOver && canAct && ["place", "discard"].includes(gameState.phase),
+    isSpectator && !gameState.gameOver ? (gameState.revealsByPlayer?.[viewedPlayerKey] ?? []) : [],
+  );
   renderHand(
     opponentHand,
     otherCards,
-    !didLose,
+    !gameState.gameOver,
     false,
-    didLose ? [] : (gameState.revealsByPlayer?.[getOtherPlayerKey()] ?? []),
+    gameState.gameOver ? [] : (gameState.revealsByPlayer?.[viewedOtherKey] ?? []),
   );
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
@@ -380,19 +402,19 @@ function renderGame() {
   drawDeck.classList.toggle("showing-card", Boolean(displayedDraw));
   tradeCard.classList.toggle("locked-source", gameState.selectedSource === "center");
   drawDeck.classList.toggle("locked-source", gameState.selectedSource === "deck");
-  tradeCard.disabled = gameState.gameOver || !isOwnTurn || gameState.phase !== "choose-source" || !gameState.center;
-  drawDeck.disabled = gameState.gameOver || !isOwnTurn || gameState.phase !== "choose-source" || gameState.deck.length === 0;
-  if (gameState.gameOver) {
+  tradeCard.disabled = isSpectator || gameState.gameOver || !canAct || gameState.phase !== "choose-source" || !gameState.center;
+  drawDeck.disabled = isSpectator || gameState.gameOver || !canAct || gameState.phase !== "choose-source" || gameState.deck.length === 0;
+  if (gameState.gameOver || isSpectator) {
     turnInstruction.replaceChildren();
     opponentInstruction.replaceChildren();
   } else {
     renderTurnInstructions(isOwnTurn);
   }
   gameResult.textContent = didWin ? "󷚱" : (didLose ? "󷚲" : "");
-  gameResult.classList.toggle("hidden", !gameState.gameOver);
-  rematchButton.classList.toggle("hidden", !gameState.gameOver);
-  const ownReady = Boolean(gameState.rematchReady?.[getOwnPlayerKey()]);
-  const otherReady = Boolean(gameState.rematchReady?.[getOtherPlayerKey()]);
+  gameResult.classList.toggle("hidden", !gameState.gameOver || isSpectator);
+  rematchButton.classList.toggle("hidden", !gameState.gameOver || isSpectator);
+  const ownReady = !isSpectator && Boolean(gameState.rematchReady?.[getOwnPlayerKey()]);
+  const otherReady = !isSpectator && Boolean(gameState.rematchReady?.[getOtherPlayerKey()]);
   rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
   rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
   renderDeckCount(scoreElement, gameState.deck.length);
@@ -416,22 +438,31 @@ function displayRoomCode(code) {
   return [...code].map((digit) => CARD_VALUES[Number(digit) - 1] ?? "·").join("");
 }
 
-function updateRoomCodeDisplay() {
+function updateCodeDisplay(input, display) {
   const glyphs = Array.from({ length: 3 }, (_, index) => {
-    const digit = roomInput.value[index];
+    const digit = input.value[index];
     return digit ? CARD_VALUES[Number(digit) - 1] : "";
   });
-  [...roomCodeDisplay.children].forEach((slot, index) => {
+  [...display.children].forEach((slot, index) => {
     slot.textContent = glyphs[index];
   });
 }
 
-function showRoom(code, host) {
+function updateRoomCodeDisplay() {
+  updateCodeDisplay(roomInput, roomCodeDisplay);
+}
+
+function updateSpectatorCodeDisplay() {
+  updateCodeDisplay(spectatorInput, spectatorCodeDisplay);
+}
+
+function showRoom(code, host, spectator = false) {
   roomCode = code;
   isHost = host;
+  isSpectator = spectator;
   renderGlyphCells(roomTitle, displayRoomCode(code));
-  playerOne.textContent = host ? "你（房主）" : "房主";
-  playerTwo.textContent = host ? "等待玩家" : "你（玩家 2）";
+  playerOne.textContent = spectator ? "玩家 1" : (host ? "你（房主）" : "房主");
+  playerTwo.textContent = spectator ? "玩家 2" : (host ? "等待玩家" : "你（玩家 2）");
   lobby.classList.add("room-live");
   leaveButton.textContent = "󷑎";
   leaveButton.setAttribute("aria-label", "退出房间");
@@ -439,7 +470,7 @@ function showRoom(code, host) {
   document.body.classList.add("game-active");
   tradeCard.disabled = true;
   drawDeck.disabled = true;
-  setStatus(host ? "等待另一位玩家加入…" : "正在加入房间…", false);
+  setStatus(spectator ? "正在加入观战…" : (host ? "等待另一位玩家加入…" : "正在加入房间…"), false);
 }
 
 function returnToLobby() {
@@ -447,10 +478,14 @@ function returnToLobby() {
   gameState = null;
   roomCode = "";
   isHost = false;
+  isSpectator = false;
   createButton.disabled = false;
   roomInput.value = "";
+  spectatorInput.value = "";
   updateRoomCodeDisplay();
+  updateSpectatorCodeDisplay();
   setRoomNotFound(false);
+  spectatorRoomNotFound.classList.add("hidden");
   lobbyMessage.textContent = "";
   lobby.classList.remove("room-live");
   roomMeta.classList.add("hidden");
@@ -495,7 +530,10 @@ function cancelPendingJoin() {
   if (joinAttemptTimer) window.clearTimeout(joinAttemptTimer);
   joinAttemptTimer = null;
   pendingJoinCode = "";
+  pendingJoinMode = "player";
   connection?.close();
+  spectatorConnections.forEach((spectatorConnection) => spectatorConnection.close());
+  spectatorConnections.clear();
   peer?.destroy();
   connection = null;
   peer = null;
@@ -503,8 +541,28 @@ function cancelPendingJoin() {
 
 function failPendingJoin(code) {
   if (pendingJoinCode !== code) return;
+  const failedMode = pendingJoinMode;
   cancelPendingJoin();
-  setRoomNotFound(true);
+  if (failedMode === "spectator") {
+    spectatorRoomNotFound.classList.remove("hidden");
+  } else {
+    setRoomNotFound(true);
+  }
+}
+
+function sendToSpectators(payload) {
+  spectatorConnections.forEach((spectatorConnection) => {
+    if (spectatorConnection.open) spectatorConnection.send(payload);
+  });
+}
+
+function wireSpectatorConnection(spectatorConnection) {
+  spectatorConnections.add(spectatorConnection);
+  spectatorConnection.on("open", () => {
+    if (gameState) spectatorConnection.send({ type: "game-state", state: gameState });
+  });
+  spectatorConnection.on("close", () => spectatorConnections.delete(spectatorConnection));
+  spectatorConnection.on("error", () => spectatorConnections.delete(spectatorConnection));
 }
 
 function wireConnection(conn) {
@@ -517,10 +575,12 @@ function wireConnection(conn) {
     joinAttemptTimer = null;
     pendingJoinCode = "";
     setRoomNotFound(false);
-    if (!isHost) showRoom(roomCode, false);
-    setStatus("两位玩家已连接，可以开始游戏！", true);
-    playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
-    playerTwoState.classList.add("online");
+    if (!isHost) showRoom(roomCode, false, isSpectator);
+    setStatus(isSpectator ? "已进入观战席" : "两位玩家已连接，可以开始游戏！", true);
+    if (!isSpectator) {
+      playerTwo.textContent = isHost ? "玩家 2" : "你（玩家 2）";
+      playerTwoState.classList.add("online");
+    }
     if (isHost) {
       if (!gameState) initializeGame();
       send({ type: "game-state", state: gameState });
@@ -530,8 +590,16 @@ function wireConnection(conn) {
   conn.on("data", (data) => {
     if (data?.type === "game-state" && data.state) {
       gameState = data.state;
+      if (isSpectator) {
+        renderGame();
+        return;
+      }
       const detectedWinner = detectSyncedWinner();
-      if (detectedWinner) send({ type: "game-state", state: gameState });
+      if (detectedWinner) {
+        send({ type: "game-state", state: gameState });
+      } else if (isHost) {
+        sendToSpectators({ type: "game-state", state: gameState });
+      }
       if (!maybeRestartGame()) renderGame();
     }
   });
@@ -541,9 +609,11 @@ function wireConnection(conn) {
       failPendingJoin(roomCode);
       return;
     }
-    setStatus("另一位玩家已离开", false);
-    playerTwo.textContent = "等待玩家";
-    playerTwoState.classList.remove("online");
+    setStatus(isSpectator ? "已离开观战房间" : "另一位玩家已离开", false);
+    if (!isSpectator) {
+      playerTwo.textContent = "等待玩家";
+      playerTwoState.classList.remove("online");
+    }
   });
 
   conn.on("error", () => {
@@ -557,9 +627,11 @@ function wireConnection(conn) {
 
 function send(payload) {
   if (connection?.open) connection.send(payload);
+  if (isHost) sendToSpectators(payload);
 }
 
 function hostRoom() {
+  cancelPendingJoin();
   createButton.disabled = true;
   lobbyMessage.textContent = "";
   const code = makeRoomCode();
@@ -568,6 +640,10 @@ function hostRoom() {
 
   peer.on("open", () => setStatus("等待另一位玩家加入…", false));
   peer.on("connection", (conn) => {
+    if (conn.metadata?.role === "spectator") {
+      wireSpectatorConnection(conn);
+      return;
+    }
     if (connection?.open) {
       conn.close();
       return;
@@ -584,18 +660,24 @@ function hostRoom() {
   });
 }
 
-function joinRoom(code) {
-  if (pendingJoinCode === code) return;
+function joinRoom(code, spectator = false) {
+  const mode = spectator ? "spectator" : "player";
+  if (pendingJoinCode === code && pendingJoinMode === mode) return;
   cancelPendingJoin();
   lobbyMessage.textContent = "";
   setRoomNotFound(false);
   isHost = false;
+  isSpectator = spectator;
   roomCode = code;
   pendingJoinCode = code;
+  pendingJoinMode = mode;
   peer = createPeer();
 
   peer.on("open", () => {
-    const conn = peer.connect(`${ROOM_PREFIX}${code}`, { reliable: true });
+    const conn = peer.connect(`${ROOM_PREFIX}${code}`, {
+      reliable: true,
+      metadata: { role: mode },
+    });
     wireConnection(conn);
     joinAttemptTimer = window.setTimeout(() => {
       if (!conn.open) failPendingJoin(code);
@@ -616,6 +698,16 @@ joinForm.addEventListener("submit", (event) => {
   joinRoom(code);
 });
 
+spectateForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const code = spectatorInput.value.trim();
+  if (!/^[1-7]{3}$/.test(code)) {
+    showError("请输入三个 1 至 7 的观战房间数字。");
+    return;
+  }
+  joinRoom(code, true);
+});
+
 roomInput.addEventListener("input", () => {
   roomInput.value = roomInput.value.replace(/[^1-7]/g, "").slice(0, 3);
   updateRoomCodeDisplay();
@@ -625,7 +717,19 @@ roomInput.addEventListener("input", () => {
   if (roomInput.value.length === 3) joinRoom(roomInput.value);
 });
 
+spectatorInput.addEventListener("input", () => {
+  spectatorInput.value = spectatorInput.value.replace(/[^1-7]/g, "").slice(0, 3);
+  updateSpectatorCodeDisplay();
+  lobbyMessage.textContent = "";
+  spectatorRoomNotFound.classList.add("hidden");
+  if (pendingJoinCode && (pendingJoinCode !== spectatorInput.value || pendingJoinMode !== "spectator")) {
+    cancelPendingJoin();
+  }
+  if (spectatorInput.value.length === 3) joinRoom(spectatorInput.value, true);
+});
+
 updateRoomCodeDisplay();
+updateSpectatorCodeDisplay();
 
 tradeCard.addEventListener("click", () => {
   if (
@@ -681,7 +785,7 @@ copyButton.addEventListener("click", async () => {
 });
 
 rematchButton.addEventListener("click", () => {
-  if (!gameState?.gameOver || gameState.rematchReady?.[getOwnPlayerKey()]) return;
+  if (isSpectator || !gameState?.gameOver || gameState.rematchReady?.[getOwnPlayerKey()]) return;
   gameState.rematchReady[getOwnPlayerKey()] = true;
   if (!maybeRestartGame()) publishGameState();
 });

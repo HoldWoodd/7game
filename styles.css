@@ -713,11 +713,11 @@ body.game-active .number-cell {
 }
 .lobby-menu {
   grid-column: 1 / -1;
-  grid-row: 2 / span 2;
+  grid-row: 2 / span 3;
   width: 100%;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
   gap: 0;
 }
 #create-room {
@@ -735,7 +735,21 @@ body.game-active .number-cell {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 0;
 }
+.spectate-option {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0;
+}
 .join-label {
+  grid-column: 1 / span 2;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.spectate-label {
   grid-column: 1 / span 2;
   width: 100%;
   height: 100%;
@@ -747,6 +761,7 @@ body.game-active .number-cell {
   width: 100%;
   height: 100%;
 }
+.spectator-code-entry { grid-column: 4 / span 3; }
 .room-not-found { grid-column: 7; margin: 0; }
 .room-meta {
   grid-column: 1 / span 5;
@@ -869,7 +884,8 @@ body.game-active {
   padding-left: 0;
 }
 #create-room,
-.join-label {
+.join-label,
+.spectate-label {
   justify-self: start;
   width: calc(var(--board-column) * 2);
   min-width: calc(var(--board-column) * 2);
