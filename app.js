@@ -310,7 +310,7 @@ function renderCardTracker() {
     heldIds.add(gameState.selected.id);
   }
   const discardedIds = new Set((gameState?.discardPile ?? []).map((card) => card.id));
-  if (gameState?.center) discardedIds.add(gameState.center.id);
+  const centerCardId = gameState?.center?.id ?? null;
 
   const cells = [document.createElement("span")];
   CARD_SYMBOLS.forEach((symbol) => {
@@ -328,8 +328,8 @@ function renderCardTracker() {
       const cardId = `${symbolIndex}-${valueIndex}`;
       const cell = document.createElement("span");
       cell.className = "tracker-cell tracker-status";
-      if (heldIds.has(cardId)) {
-        cell.textContent = "󷅤";
+      if (heldIds.has(cardId) || cardId === centerCardId) {
+        cell.textContent = "󷅋";
       } else if (discardedIds.has(cardId)) {
         cell.textContent = "󷅋";
         cell.classList.add("discarded");
