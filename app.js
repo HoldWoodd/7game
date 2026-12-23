@@ -35,6 +35,7 @@ const opponentInstruction = document.querySelector("#opponent-instruction");
 
 const CARD_SYMBOLS = ["󷟰", "󷡠", "󷠠", "󷠍", "󷟐", "󷞐", "󷡐"];
 const CARD_VALUES = ["󷀩", "󷀪", "󷀫", "󷀬", "󷀭", "󷀮", "󷀱"];
+const DECK_TENS_GLYPHS = { 1: "󷀱", 2: "󷀲", 3: "󷀳", 4: "󷀴" };
 
 let peer = null;
 let connection = null;
@@ -272,6 +273,11 @@ function renderCellNumber(element, value) {
   }));
 }
 
+function renderDeckCount(element, count) {
+  const [tens, ones] = count.toString(7).padStart(2, "0");
+  renderCellNumber(element, `${DECK_TENS_GLYPHS[tens] ?? tens}${ones}`);
+}
+
 function renderGlyphCells(element, value) {
   element.replaceChildren(...[...String(value)].map((character) => {
     const cell = document.createElement("span");
@@ -389,7 +395,7 @@ function renderGame() {
   const otherReady = Boolean(gameState.rematchReady?.[getOtherPlayerKey()]);
   rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
   rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
-  renderCellNumber(scoreElement, gameState.deck.length.toString(7).padStart(2, "0"));
+  renderDeckCount(scoreElement, gameState.deck.length);
 }
 
 function detectSyncedWinner() {
@@ -461,7 +467,7 @@ function returnToLobby() {
   rematchButton.classList.remove("awaiting-opponent", "opponent-ready");
   renderHand(selfHand, [], false, false);
   renderHand(opponentHand, [], true, false);
-  renderCellNumber(scoreElement, (30).toString(7));
+  renderDeckCount(scoreElement, 30);
   tradeCard.disabled = true;
   drawDeck.disabled = true;
 }
@@ -694,7 +700,7 @@ window.addEventListener("beforeunload", () => peer?.destroy());
 
 renderHand(selfHand, [], false, false);
 renderHand(opponentHand, [], true, false);
-renderCellNumber(scoreElement, (30).toString(7));
+renderDeckCount(scoreElement, 30);
 
 if (typeof Peer === "undefined") {
   showError("联机组件加载失败，请检查网络后刷新页面。");
