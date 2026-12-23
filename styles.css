@@ -510,7 +510,6 @@ body.game-active .alien-number {
 }
 body.game-active .game-identity,
 body.game-active .game-actions,
-body.game-active .join-option,
 body.game-active .room-meta-line,
 body.game-active .turn-instruction {
   gap: var(--alien-cell);
