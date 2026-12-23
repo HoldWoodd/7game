@@ -328,9 +328,14 @@ function renderCardTracker() {
       const cardId = `${symbolIndex}-${valueIndex}`;
       const cell = document.createElement("span");
       cell.className = "tracker-cell tracker-status";
-      cell.textContent = heldIds.has(cardId)
-        ? "󷅤"
-        : (discardedIds.has(cardId) ? "󷅋" : "󷅊");
+      if (heldIds.has(cardId)) {
+        cell.textContent = "󷅤";
+      } else if (discardedIds.has(cardId)) {
+        cell.textContent = "󷅋";
+        cell.classList.add("discarded");
+      } else {
+        cell.textContent = "󷅊";
+      }
       cells.push(cell);
     });
   });
