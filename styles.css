@@ -829,7 +829,7 @@ body.game-active {
 /* Card glyphs sit slightly above and left of ordinary row text, matching the
    source layout while keeping each glyph inside its own row cell. */
 body.game-active {
-  --card-padding-x: calc(var(--board-column) * .08);
+  --card-padding-x: 0px;
   --card-padding-y: max(6px, calc(var(--glyph-padding-y) * .45));
 }
 .mini-symbol,
@@ -863,4 +863,8 @@ body.game-active {
 .alien-room-id .glyph-cell {
   place-items: start;
   padding-left: var(--card-padding-x);
+}
+.alien-menu-option i {
+  place-items: start center;
+  padding-left: 0;
 }
