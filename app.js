@@ -393,16 +393,16 @@ function renderGame() {
   renderHand(
     selfHand,
     ownCards,
-    isSpectator && !gameState.gameOver,
+    false,
     !gameState.gameOver && canAct && ["place", "discard"].includes(gameState.phase),
-    isSpectator && !gameState.gameOver ? (gameState.revealsByPlayer?.[viewedPlayerKey] ?? []) : [],
+    [],
   );
   renderHand(
     opponentHand,
     otherCards,
-    !gameState.gameOver,
+    !isSpectator && !gameState.gameOver,
     false,
-    gameState.gameOver ? [] : (gameState.revealsByPlayer?.[viewedOtherKey] ?? []),
+    isSpectator || gameState.gameOver ? [] : (gameState.revealsByPlayer?.[viewedOtherKey] ?? []),
   );
   selfHand.classList.toggle("is-turn", isOwnTurn);
   opponentHand.classList.toggle("is-turn", !isOwnTurn);
