@@ -525,3 +525,51 @@ body.game-active .number-cell {
   width: var(--alien-cell);
   height: var(--alien-cell);
 }
+
+/* The right half is a strict 12-column by 8-row board. */
+.game-active .shell::before {
+  z-index: 10;
+  top: 12.5vh;
+}
+.left-console { padding-top: calc(12.5vh + 44px); }
+.game-board { grid-template-rows: 1fr 2fr 3fr 2fr; }
+.opponent-zone,
+.self-zone { border: 0; }
+.player-stamp,
+.self-stamp {
+  inset: 0 auto 0 0;
+  width: calc(100% / 6);
+  height: 100%;
+  padding: calc(var(--alien-cell) * .3) 0 0 calc(var(--alien-cell) * .3);
+  align-content: flex-start;
+}
+.hand-space {
+  left: calc(100% / 6);
+  height: 100%;
+}
+.table-zone {
+  gap: calc(100% / 12);
+  padding-left: calc(100% / 6);
+}
+.table-card,
+.draw-pile {
+  flex: 0 0 calc(100% / 12);
+  width: calc(100% / 12);
+  height: calc(200% / 3);
+}
+.card-face,
+.opponent-played {
+  align-items: start;
+  padding-top: 7%;
+}
+.mini-symbol,
+.mini-value { align-self: start; }
+.card-symbol,
+.draw-card-symbol { top: 7%; }
+.card-value,
+.draw-card-value { top: 51%; bottom: auto; }
+.deck-face .draw-label {
+  inset: 7% 0 auto;
+  height: 50%;
+  justify-content: flex-start;
+}
