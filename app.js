@@ -230,7 +230,12 @@ function handleHandSlotClick(index) {
     gameState.center = playedCard;
     gameState.centerOwner = actor;
     gameState.revealsByPlayer[actor] = reveals;
-    gameState.lastAction = { player: actor, card: playedCard, promptVisible: true };
+    gameState.lastAction = {
+      player: actor,
+      card: playedCard,
+      source: context?.source ?? null,
+      promptVisible: true,
+    };
     gameState.turnContext = null;
     if (isWinningHand(hand)) {
       gameState.gameOver = true;
@@ -289,7 +294,12 @@ function renderTurnInstructions(isOwnTurn) {
     && gameState.lastAction?.player === getOtherPlayerKey()
     && gameState.lastAction.promptVisible
   ) {
-    appendInstructionGlyphs(opponentInstruction, "󷌻󷏇󷌱󷏆󷣳󷗅󷣢󷏆");
+    appendInstructionGlyphs(
+      opponentInstruction,
+      gameState.lastAction.source === "deck"
+        ? "󷌻󷏇󷗆󷏘󷗅󷏆"
+        : "󷌻󷏇󷌱󷏆󷣳󷗅󷣢󷏆",
+    );
     appendInstructionGlyphs(
       opponentInstruction,
       gameState.lastAction.card.symbol + gameState.lastAction.card.value,
@@ -348,6 +358,16 @@ function renderGame() {
   rematchButton.classList.toggle("awaiting-opponent", ownReady && !otherReady);
   rematchButton.classList.toggle("opponent-ready", otherReady && !ownReady);
   scoreElement.textContent = String(gameState.deck.length).padStart(2, "0");
+}
+
+function detectSyncedWinner() {
+  if (!gameState || gameState.gameOver || !gameState.lastAction?.player) return false;
+  const candidate = gameState.lastAction.player;
+  if (!isWinningHand(gameState[candidate])) return false;
+  gameState.gameOver = true;
+  gameState.winner = candidate;
+  gameState.rematchReady = { playerOne: false, playerTwo: false };
+  return true;
 }
 
 function makeRoomCode() {
@@ -467,6 +487,8 @@ function wireConnection(conn) {
   conn.on("data", (data) => {
     if (data?.type === "game-state" && data.state) {
       gameState = data.state;
+      const detectedWinner = detectSyncedWinner();
+      if (detectedWinner) send({ type: "game-state", state: gameState });
       if (!maybeRestartGame()) renderGame();
     }
   });
