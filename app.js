@@ -217,9 +217,10 @@ function handleHandSlotClick(index) {
       && context.sourceOwner
       && context.sourceOwner !== actor;
     const returnedSameCard = tookGivenCard && context.cardId === playedCard.id;
+    const returnedDrawnCard = context?.source === "deck" && context.cardId === playedCard.id;
     const reveals = [];
     if (!returnedSameCard) {
-      reveals.push({ index, type: "played" });
+      reveals.push({ index: returnedDrawnCard ? 9 : index, type: "played" });
       if (tookGivenCard) {
         const revealedIndex = index < context.placedIndex
           ? context.placedIndex - 1
